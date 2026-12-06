@@ -1,12 +1,22 @@
-import type { Marketplace, Severity, Status } from "@/data/demo";
+import type { Marketplace } from "@/data/types";
+import type { PriorityLevel } from "@/lib/scoring";
 
-export const severityMeta: Record<
-  Severity,
-  { label: string; meaning: string; pill: string; bar: string; cssVar: string; dot: number }
+export const priorityMeta: Record<
+  PriorityLevel,
+  {
+    label: string;
+    range: string;
+    meaning: string;
+    pill: string;
+    bar: string;
+    cssVar: string;
+    dot: number;
+  }
 > = {
   critical: {
     label: "Critical",
-    meaning: "Breaks an integration at the deadline",
+    range: "72 to 100",
+    meaning: "Act now. Likely to cause serious disruption.",
     pill: "bg-critical-soft text-critical-ink",
     bar: "bg-critical",
     cssVar: "var(--color-critical)",
@@ -14,7 +24,8 @@ export const severityMeta: Record<
   },
   high: {
     label: "High",
-    meaning: "Needs planned engineering work",
+    range: "55 to 71",
+    meaning: "Schedule the work soon. A major workflow is at risk.",
     pill: "bg-high-soft text-high-ink",
     bar: "bg-high",
     cssVar: "var(--color-high)",
@@ -22,7 +33,8 @@ export const severityMeta: Record<
   },
   medium: {
     label: "Medium",
-    meaning: "Degrades behavior; test and monitor",
+    range: "35 to 54",
+    meaning: "Plan the work and keep monitoring.",
     pill: "bg-medium-soft text-medium-ink",
     bar: "bg-medium",
     cssVar: "var(--color-medium)",
@@ -30,7 +42,8 @@ export const severityMeta: Record<
   },
   low: {
     label: "Low",
-    meaning: "Informational or optional",
+    range: "0 to 34",
+    meaning: "Monitor. Limited consequence.",
     pill: "bg-low-soft text-low-ink",
     bar: "bg-low",
     cssVar: "var(--color-low)",
@@ -66,13 +79,6 @@ export const marketplaceMeta: Record<
     tint: "bg-ebay/12 text-ebay",
     cssVar: "var(--color-ebay)",
   },
-};
-
-export const statusMeta: Record<Status, { dot: string; text: string }> = {
-  New: { dot: "bg-sonar", text: "text-ink" },
-  "In review": { dot: "bg-medium", text: "text-ink" },
-  Planned: { dot: "bg-slate", text: "text-ink" },
-  Closed: { dot: "bg-line-strong", text: "text-mute" },
 };
 
 /** Urgency styling for "days left" — only the near term gets color. */

@@ -1,10 +1,19 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { Change, Marketplace } from "@/data/demo";
-import { daysFromAsOf, daysLabel, formatDate } from "@/lib/format";
-import { marketplaceMeta, severityMeta, urgencyClass } from "@/lib/ui";
-import { Card, CardHeader, MarketplaceChip, SeverityBadge } from "@/components/ui/primitives";
+import type { Change, Marketplace } from "@/data/types";
+import { useDataset } from "@/lib/reference-date";
+import { daysLabel, formatDate } from "@/lib/format";
+import { marketplaceMeta, priorityMeta, urgencyClass } from "@/lib/ui";
+import {
+  Card,
+  CardHeader,
+  ConfidenceText,
+  DimensionTags,
+  LowConfidenceFlag,
+  MarketplaceChip,
+  PriorityBadge,
+} from "@/components/ui/primitives";
 
 const CX = 240;
 const CY = 240;
@@ -37,7 +46,8 @@ function wedge(start: number) {
 
 type Plotted = { change: Change; x: number; y: number; days: number };
 
-export function RiskRadar({ changes }: { changes: Change[] }) {
+export function RiskRadar() {
+  const { open: changes } = useDataset();
   const dated = useMemo(() => changes.filter((c) => c.deadline !== null), [changes]);
 
   const plotted = useMemo<Plotted[]>(() => {
@@ -51,7 +61,7 @@ export function RiskRadar({ changes }: { changes: Change[] }) {
           items.length === 1
             ? sector.start + 60
             : sector.start + PAD + (i / (items.length - 1)) * (120 - 2 * PAD);
-        const days = daysFromAsOf(change.deadline as string);
+        const days = change.daysToDeadline as number;
         const [x, y] = polar(angle, radiusFor(days));
         out.push({ change, x, y, days });
       });
@@ -61,27 +71,23 @@ export function RiskRadar({ changes }: { changes: Change[] }) {
 
   const initial = useMemo(
     () =>
-      [...dated]
-        .sort(
-          (a, b) =>
-            ["critical", "high", "medium", "low"].indexOf(a.severity) -
-              ["critical", "high", "medium", "low"].indexOf(b.severity) ||
-            (a.deadline as string).localeCompare(b.deadline as string),
-        )[0]?.id ?? null,
+      [...dated].sort(
+        (a, b) => b.priority.score - a.priority.score || (a.deadline as string).localeCompare(b.deadline as string),
+      )[0]?.id ?? null,
     [dated],
   );
   const [activeId, setActiveId] = useState<string | null>(initial);
   const active = dated.find((c) => c.id === activeId) ?? null;
-  const activeDays = active?.deadline ? daysFromAsOf(active.deadline) : null;
+  const activeDays = active ? active.daysToDeadline : null;
 
   return (
     <Card label="Risk radar">
       <CardHeader
         title="Risk radar"
-        description="Each dot is an open change. The closer to the center, the sooner the deadline."
+        description="Each dot is an open change, colored by priority. The closer to the center, the sooner the deadline."
       />
 
-      <div className="grid gap-6 p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,17.5rem)] md:items-start">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,17.5rem)] md:items-start">
         <div>
           <div className="relative mx-auto aspect-square w-full max-w-[460px]">
             {/* slow sweep, sized to the outer ring */}
@@ -163,14 +169,14 @@ export function RiskRadar({ changes }: { changes: Change[] }) {
 
               {/* change dots */}
               {plotted.map(({ change, x, y, days }) => {
-                const meta = severityMeta[change.severity];
+                const meta = priorityMeta[change.priority.level];
                 const isActive = change.id === activeId;
                 return (
                   <g
                     key={change.id}
                     role="button"
                     tabIndex={0}
-                    aria-label={`${meta.label} risk: ${change.title}, ${daysLabel(days)}`}
+                    aria-label={`${meta.label} priority, score ${change.priority.score}: ${change.title}, ${daysLabel(days)}`}
                     aria-pressed={isActive}
                     onMouseEnter={() => setActiveId(change.id)}
                     onFocus={() => setActiveId(change.id)}
@@ -194,15 +200,21 @@ export function RiskRadar({ changes }: { changes: Change[] }) {
             </svg>
           </div>
 
-          <ul className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[13px] text-slate" aria-label="Legend">
+          {changes.length > dated.length ? (
+            <p className="mt-3 text-center text-xs text-mute">
+              {changes.length - dated.length} open {changes.length - dated.length === 1 ? "change has" : "changes have"} an
+              unknown deadline and {changes.length - dated.length === 1 ? "is" : "are"} not plotted.
+            </p>
+          ) : null}
+          <ul className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[13px] text-slate" aria-label="Legend">
             {(["critical", "high", "medium", "low"] as const).map((s) => (
               <li key={s} className="flex items-center gap-1.5">
                 <span
                   className="rounded-full"
-                  style={{ width: severityMeta[s].dot * 2 - 2, height: severityMeta[s].dot * 2 - 2, background: severityMeta[s].cssVar }}
+                  style={{ width: priorityMeta[s].dot * 2 - 2, height: priorityMeta[s].dot * 2 - 2, background: priorityMeta[s].cssVar }}
                   aria-hidden
                 />
-                {severityMeta[s].label}
+                {priorityMeta[s].label}
               </li>
             ))}
           </ul>
@@ -213,11 +225,15 @@ export function RiskRadar({ changes }: { changes: Change[] }) {
           {active ? (
             <>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                <SeverityBadge severity={active.severity} />
+                <PriorityBadge priority={active.priority} />
                 <MarketplaceChip marketplace={active.marketplace} />
               </div>
               <h3 className="mt-3 text-[15px] font-semibold leading-snug text-ink">{active.title}</h3>
-              <p className="mt-0.5 text-xs text-mute">{active.id}</p>
+              <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-mute">
+                {active.id}
+                <DimensionTags priority={active.priority} />
+                <LowConfidenceFlag change={active} />
+              </p>
 
               <dl className="mt-4 space-y-3 text-[13px]">
                 <div>
@@ -229,6 +245,12 @@ export function RiskRadar({ changes }: { changes: Change[] }) {
                         {daysLabel(activeDays)}
                       </span>
                     ) : null}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="font-semibold text-ink">Confidence</dt>
+                  <dd className="mt-0.5 text-slate">
+                    <ConfidenceText confidence={active.assessment.confidence} />
                   </dd>
                 </div>
                 <div>

@@ -44,9 +44,9 @@ export function Header({ onMenu }: { onMenu: () => void }) {
         </form>
 
         <div className="ml-auto flex items-center gap-2">
-          <span className="hidden items-center gap-1.5 rounded-full border border-demo-line bg-demo-soft px-2.5 py-1 text-xs font-semibold text-demo-ink sm:inline-flex">
-            <span className="size-1.5 rounded-full bg-medium" aria-hidden />
-            Demo data
+          <span className="hidden items-center gap-1.5 rounded-full border border-line bg-wash px-2.5 py-1 text-xs font-semibold text-ink-2 sm:inline-flex">
+            <span className="size-1.5 rounded-full bg-low" aria-hidden />
+            Official sources
           </span>
           <ThemeToggle />
           <button

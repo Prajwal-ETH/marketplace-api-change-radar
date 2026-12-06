@@ -39,10 +39,6 @@
   --color-amazon: #ee8a1c;
   --color-ebay: #2f66e0;
 
-  /* Demo notice */
-  --color-demo-soft: #fff8e6;
-  --color-demo-line: #f0dca4;
-  --color-demo-ink: #6f5206;
 }
 
 
@@ -92,9 +88,6 @@
   --color-amazon: #f5a03c;
   --color-ebay: #6f97f2;
 
-  --color-demo-soft: #2a2412;
-  --color-demo-line: #54441a;
-  --color-demo-ink: #ecd08a;
 
   --radar-sweep: rgba(43, 181, 201, 0.2);
   --sector-tint: 0.1;

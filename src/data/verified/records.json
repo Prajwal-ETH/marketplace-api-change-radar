@@ -1,0 +1,1597 @@
+[
+  {
+    "id": "AMZ-001",
+    "marketplace": "amazon",
+    "apiService": "Orders API v0",
+    "title": "Orders API v0 operations will be removed; migrate to Orders API v2026-01-01",
+    "type": "Deprecation",
+    "summary": "Amazon is removing six Orders API v0 operations. They are in maintenance-only mode and calls to them will fail after the removal date. The replacement is the new Orders API v2026-01-01, which returns all order information in a single request and lets you choose the data returned with an includedData parameter.",
+    "affected": [
+      "getOrders",
+      "getOrder",
+      "getOrderBuyerInfo",
+      "getOrderAddress",
+      "getOrderItems",
+      "getOrderItemsBuyerInfo"
+    ],
+    "whoAffected": "Applications that call the listed Orders API v0 operations. The change applies to all marketplaces.",
+    "announced": null,
+    "deprecatedOn": "2026-01-28",
+    "deadline": "2027-03-27",
+    "deadlineMeaning": "Removal date: calls to the Orders API v0 operations fail.",
+    "lifecycle": {
+      "state": "scheduled"
+    },
+    "deadlineHistory": [],
+    "milestones": [],
+    "migrationPath": "Migrate to Orders API v2026-01-01. getOrders is replaced by searchOrders. getOrder remains and always includes the order items, so separate getOrderItems calls are no longer needed. getOrderBuyerInfo, getOrderAddress and getOrderItemsBuyerInfo become getOrder with includedData (BUYER or RECIPIENT). Role-based permissions replace Restricted Data Tokens for personal data. Pagination tokens expire after 24 hours. The guide recommends comparing v0 and v2026-01-01 results for the same orders and rolling out in stages per seller or workload.",
+    "impact": "Order retrieval calls fail after removal. An integration still on v0 would stop receiving order data until it is migrated, which affects order status, fulfillment and finance steps that depend on that data.",
+    "action": "List every call to /orders/v0/, map each to its v2026-01-01 equivalent using Amazon's migration guide, compare results for the same orders, and roll out in stages well before the removal date.",
+    "workflows": [
+      "Order sync",
+      "Customer data"
+    ],
+    "status": "Open",
+    "detected": "2026-12-01",
+    "assessment": {
+      "impact": {
+        "score": 5,
+        "why": "Order retrieval is a core function. If the calls fail, an integration that depends on them stops receiving orders, which is a critical functionality failure for that integration."
+      },
+      "exposure": {
+        "score": 4,
+        "why": "Order data typically feeds several functions (order management, fulfillment, finance, support). This is an estimate of potential breadth, not measured against any real integration."
+      },
+      "effort": {
+        "score": 4,
+        "why": "The guide lists endpoint, parameter, status-value, pagination and personal-data-access changes, so several components are likely to change."
+      },
+      "confidence": "High",
+      "confidenceWhy": "The announcement, the migration guide and the deprecation schedule all state the same removal date and replacement."
+    },
+    "sources": [
+      {
+        "label": "New: Introducing the Orders API v2026-01-01 (Amazon announcement)",
+        "url": "https://developer-docs.amazon.com/sp-api/changelog/new-introducing-the-orders-api-v2026-01-01",
+        "kind": "announcement",
+        "publisher": "Amazon SP-API documentation",
+        "access": "excerpt"
+      },
+      {
+        "label": "Orders API Migration Guide (Amazon)",
+        "url": "https://developer-docs.amazon.com/sp-api/docs/orders-api-migration-guide",
+        "kind": "migration-guide",
+        "publisher": "Amazon SP-API documentation",
+        "access": "excerpt"
+      },
+      {
+        "label": "SP-API Deprecation Schedule (Amazon)",
+        "url": "https://developer-docs.amazon.com/sp-api/docs/sp-api-deprecations",
+        "kind": "schedule",
+        "publisher": "Amazon SP-API documentation",
+        "access": "opened"
+      }
+    ],
+    "verifiedOn": "2026-12-03",
+    "verificationNotes": "Deprecation schedule opened in full. The announcement and migration guide were read as official page text returned by search. The announcement states that v0 users must migrate by 27 March 2027, matching the schedule.",
+    "unknowns": [
+      "Whether any particular integration still calls the v0 operations (no integration data is connected).",
+      "The date Amazon first published the announcement (the schedule gives a deprecation date of 28 January 2026)."
+    ],
+    "deadlineNote": null,
+    "deprecation": {
+      "confirmed": true
+    }
+  },
+  {
+    "id": "AMZ-002",
+    "marketplace": "amazon",
+    "apiService": "Finances API v0",
+    "title": "Three Finances API v0 operations will be removed; migrate to listTransactions",
+    "type": "Deprecation",
+    "summary": "Amazon is removing three operations from Finances API v0. Calls to them will fail after the removal date. The replacement is the listTransactions operation in Finances API v2024-06-19.",
+    "affected": [
+      "listFinancialEvents",
+      "listFinancialEventsByGroupId",
+      "listFinancialEventsByOrderId"
+    ],
+    "whoAffected": "Applications that use the three listed v0 operations.",
+    "announced": "2025-07-21",
+    "deprecatedOn": "2025-07-21",
+    "deadline": "2027-08-27",
+    "deadlineMeaning": "Removal date: calls to the three v0 operations fail.",
+    "lifecycle": {
+      "state": "scheduled"
+    },
+    "deadlineHistory": [],
+    "milestones": [],
+    "migrationPath": "Migrate to the listTransactions operation of Finances API v2024-06-19. Amazon also notes that the TRANSACTION_UPDATE notification tells you when a new transaction posts to a seller's account, which can reduce the number of Finances API calls.",
+    "impact": "Financial event retrieval used for fee, refund and payout reconciliation stops working for integrations still on v0 after removal.",
+    "action": "Plan the move to listTransactions, compare the new transaction data with existing financial-event data for a sample period, then cut over before the removal date.",
+    "workflows": [
+      "Payments & payouts"
+    ],
+    "status": "Open",
+    "detected": "2026-12-01",
+    "assessment": {
+      "impact": {
+        "score": 4,
+        "why": "Financial events feed reconciliation of fees, refunds and payouts. If the calls fail, reconciliation for that integration stops, a major disruption to the finance workflow."
+      },
+      "exposure": {
+        "score": 3,
+        "why": "Used by finance and reconciliation processes (several steps within one business function). This is an estimate of potential breadth."
+      },
+      "effort": {
+        "score": 3,
+        "why": "The work is a move to a different operation and response model. Amazon's use-case guide was not reviewed in detail, so the size of the data-model change is an estimate."
+      },
+      "confidence": "High",
+      "confidenceWhy": "Amazon's own announcement and the live deprecation schedule give the same date and replacement."
+    },
+    "sources": [
+      {
+        "label": "Deprecation of listFinancialEvents, listFinancialEventsByGroupId, and listFinancialEventsByOrderId in Finances API v0 (Amazon announcement)",
+        "url": "https://developer-docs.amazon.com/sp-api/changelog/deprecation-of-finances-v0-operations",
+        "kind": "announcement",
+        "publisher": "Amazon SP-API documentation",
+        "access": "excerpt"
+      },
+      {
+        "label": "SP-API Deprecation Schedule (Amazon)",
+        "url": "https://developer-docs.amazon.com/sp-api/docs/sp-api-deprecations",
+        "kind": "schedule",
+        "publisher": "Amazon SP-API documentation",
+        "access": "opened"
+      }
+    ],
+    "verifiedOn": "2026-12-03",
+    "verificationNotes": "Deprecation schedule opened in full. Announcement (21 July 2025) read as an official page excerpt. Both give 27 August 2027.",
+    "unknowns": [
+      "Older cached copies of Amazon's schedule showed 28 August 2026 for this removal. The live schedule and the original announcement both say 27 August 2027, and no official notice explaining a change was found, so this is not treated as an extension."
+    ],
+    "deadlineNote": null,
+    "deprecation": {
+      "confirmed": true
+    }
+  },
+  {
+    "id": "AMZ-003",
+    "marketplace": "amazon",
+    "apiService": "Reports API (settlement report types)",
+    "title": "Settlement reports (XML and Flat File): removal date 11 Nov 2026, moved from 25 Mar 2026; use Flat File V2",
+    "type": "Deprecation",
+    "summary": "Amazon scheduled the removal of two settlement report types for sellers, GET_V2_SETTLEMENT_REPORT_DATA_XML and GET_V2_SETTLEMENT_REPORT_DATA_FLAT_FILE, in all marketplaces. The Flat File V2 settlement report (GET_V2_SETTLEMENT_REPORT_DATA_FLAT_FILE_V2) replaces them with the same information in fewer columns and streamlined formatting. No XML replacement is available. The removal date was moved from 25 March 2026 to 11 November 2026. That date has now passed.",
+    "affected": [
+      "GET_V2_SETTLEMENT_REPORT_DATA_XML",
+      "GET_V2_SETTLEMENT_REPORT_DATA_FLAT_FILE"
+    ],
+    "whoAffected": "Applications that use the two removed settlement report types. The change applies to all marketplaces.",
+    "announced": null,
+    "deprecatedOn": "2025-03-17",
+    "deadline": "2026-11-11",
+    "deadlineMeaning": "Scheduled removal date: the two settlement report types are to be removed for sellers. No official confirmation that this happened was found.",
+    "lifecycle": {
+      "state": "extended",
+      "outcomeConfirmed": false
+    },
+    "deadlineHistory": [
+      {
+        "deadline": "2026-03-25",
+        "note": "Removal date stated when Amazon posted its December 22, 2025 deprecation reminder, and in Amazon's Reports documentation. The reminder page was later edited to show 11 November 2026."
+      }
+    ],
+    "milestones": [],
+    "migrationPath": "Use the Flat File V2 Settlement Report (GET_V2_SETTLEMENT_REPORT_DATA_FLAT_FILE_V2). Amazon publishes a field mapping, for example price type name and fee type name map to amount-type, and price amount and fee amount map to amount. There is no XML replacement.",
+    "impact": "If the removal took effect, settlement data used for payout reconciliation can no longer be requested in the removed formats. Integrations that parse the XML report have no like-for-like replacement and must change format.",
+    "action": "Check whether any settlement report request still uses the removed types, switch to Flat File V2, update the field mapping, and reconcile one settlement period against the old output.",
+    "workflows": [
+      "Payments & payouts"
+    ],
+    "status": "Open",
+    "detected": "2026-12-01",
+    "assessment": {
+      "impact": {
+        "score": 3,
+        "why": "Settlement data supports payout reconciliation. A removed report format disrupts that workflow, but a replacement flat-file report exists, so this is a noticeable rather than a major disruption."
+      },
+      "exposure": {
+        "score": 3,
+        "why": "Settlement reports serve several reconciliation steps in one function, across all marketplaces. This is an estimate of potential breadth."
+      },
+      "effort": {
+        "score": 3,
+        "why": "A new report format with a documented field mapping. XML consumers must also change format because no XML replacement exists."
+      },
+      "confidence": "Medium",
+      "confidenceWhy": "The date change is officially documented, but the removal date has passed and we did not find an official statement confirming that the removal took effect."
+    },
+    "sources": [
+      {
+        "label": "Update: Removal of XML Settlement Report and Flat File Settlement Report date changed to November 11, 2026 (Amazon announcement)",
+        "url": "https://developer-docs.amazon.com/sp-api/changelog/update-removal-of-xml-settlement-report-and-flat-file-settlement-report-date-changed-to-november-11-2026",
+        "kind": "announcement",
+        "publisher": "Amazon SP-API documentation",
+        "access": "excerpt"
+      },
+      {
+        "label": "Deprecation Reminders - December 2025 (Amazon, posted December 22, 2025)",
+        "url": "https://developer-docs.amazon.com/sp-api/changelog/deprecation-reminders-december-2025",
+        "kind": "announcement",
+        "publisher": "Amazon SP-API documentation",
+        "access": "excerpt"
+      },
+      {
+        "label": "SP-API Deprecation Schedule (Amazon)",
+        "url": "https://developer-docs.amazon.com/sp-api/docs/sp-api-deprecations",
+        "kind": "schedule",
+        "publisher": "Amazon SP-API documentation",
+        "access": "opened"
+      }
+    ],
+    "verifiedOn": "2026-12-03",
+    "verificationNotes": "Deprecation schedule opened in full (lists 11 November 2026). The date-change announcement and the December 2025 reminder were read as official page text returned by search. The reminder shows the earlier 25 March 2026 date replaced by 11 November 2026.",
+    "unknowns": [
+      "The removal date has passed. No official statement was found confirming that the removal took effect, or that it was postponed again. Check Amazon's current schedule.",
+      "Which sellers still request the removed report types."
+    ],
+    "deadlineNote": null,
+    "deprecation": {
+      "confirmed": true
+    }
+  },
+  {
+    "id": "AMZ-004",
+    "marketplace": "amazon",
+    "apiService": "Catalog Items API v0",
+    "title": "Catalog Items API v0 listCatalogCategories: removal date 26 Aug 2026, moved from 31 Mar 2026; migrate to v2022-04-01",
+    "type": "Deprecation",
+    "summary": "Amazon scheduled the removal of listCatalogCategories, an operation of Catalog Items API v0. Amazon's announcement says the entire Catalog Items v0 API will no longer be supported after that date. Catalog Items API v2022-04-01 is the replacement. Its includedData option 'classifications' lets you browse the classification trees assigned to an ASIN. The removal date moved from 31 March 2026 (original announcement) to 26 August 2026 (current schedule). That date has now passed.",
+    "affected": [
+      "listCatalogCategories"
+    ],
+    "whoAffected": "Developers whose applications are authorized by selling partners using the Catalog Items v0 API. The change applies to all marketplaces.",
+    "announced": null,
+    "deprecatedOn": "2025-05-21",
+    "deadline": "2026-08-26",
+    "deadlineMeaning": "Scheduled removal date: calls to listCatalogCategories are to fail. No official confirmation that this happened was found.",
+    "lifecycle": {
+      "state": "extended",
+      "outcomeConfirmed": false
+    },
+    "deadlineHistory": [
+      {
+        "deadline": "2026-03-31",
+        "note": "Effective date stated in Amazon's original deprecation announcement."
+      }
+    ],
+    "milestones": [],
+    "migrationPath": "Migrate to Catalog Items API v2022-04-01 and use the includedData option 'classifications' to browse classification trees assigned to an ASIN.",
+    "impact": "If the removal took effect, applications that look up Amazon category trees with listCatalogCategories stop getting results.",
+    "action": "Find calls to listCatalogCategories, replace them with classifications data from Catalog Items v2022-04-01, and confirm no other Catalog Items v0 calls remain.",
+    "workflows": [
+      "Product listings"
+    ],
+    "status": "Open",
+    "detected": "2026-12-01",
+    "assessment": {
+      "impact": {
+        "score": 2,
+        "why": "Only category lookup is affected. Lost lookups limit some functionality but do not stop core selling flows."
+      },
+      "exposure": {
+        "score": 2,
+        "why": "One narrow operation used for category lookup. This is an estimate."
+      },
+      "effort": {
+        "score": 2,
+        "why": "A like-for-like data option exists in the newer API (classifications), so a small code change is expected."
+      },
+      "confidence": "Medium",
+      "confidenceWhy": "Amazon's original announcement and the live schedule agree on the replacement but not on the date. The removal date has passed with no official confirmation of removal."
+    },
+    "sources": [
+      {
+        "label": "Deprecation of Catalog Items v0 API (Amazon announcement)",
+        "url": "https://developer-docs.amazon.com/sp-api/changelog/deprecation-of-catalog-items-v0-api",
+        "kind": "announcement",
+        "publisher": "Amazon SP-API documentation",
+        "access": "excerpt"
+      },
+      {
+        "label": "SP-API Deprecation Schedule (Amazon)",
+        "url": "https://developer-docs.amazon.com/sp-api/docs/sp-api-deprecations",
+        "kind": "schedule",
+        "publisher": "Amazon SP-API documentation",
+        "access": "opened"
+      }
+    ],
+    "verifiedOn": "2026-12-03",
+    "verificationNotes": "Deprecation schedule opened in full (lists 26 August 2026). The announcement (effective date 31 March 2026) was read as official page text returned by search.",
+    "unknowns": [
+      "The removal date has passed. No official statement was found confirming that the removal took effect.",
+      "Cached copies of the schedule showed other intermediate dates (for example 30 June 2026). The order and timing of those changes are not documented in the sources reviewed."
+    ],
+    "deadlineNote": null,
+    "deprecation": {
+      "confirmed": true
+    }
+  },
+  {
+    "id": "AMZ-005",
+    "marketplace": "amazon",
+    "apiService": "Notifications API (ORDER_STATUS_CHANGE)",
+    "title": "ORDER_STATUS_CHANGE notification: removal date 29 Jul 2026; migrate to ORDER_CHANGE",
+    "type": "Deprecation",
+    "summary": "Amazon scheduled the removal of the ORDER_STATUS_CHANGE notification type for 29 July 2026, which has now passed. Amazon's June 2023 release announcement says the new ORDER_CHANGE notification replaces it, and Amazon's tutorial says ORDER_STATUS_CHANGE has been deprecated.",
+    "affected": [
+      "ORDER_STATUS_CHANGE"
+    ],
+    "whoAffected": "Applications subscribed to the ORDER_STATUS_CHANGE notification type.",
+    "announced": null,
+    "deprecatedOn": "2023-06-21",
+    "deadline": "2026-07-29",
+    "deadlineMeaning": "Scheduled removal date: the ORDER_STATUS_CHANGE notification type is to be removed. No official confirmation that this happened was found.",
+    "lifecycle": {
+      "state": "scheduled",
+      "outcomeConfirmed": false
+    },
+    "deadlineHistory": [],
+    "milestones": [],
+    "migrationPath": "Subscribe to the ORDER_CHANGE notification and delete your subscription to ORDER_STATUS_CHANGE. ORDER_CHANGE sends an order-level payload when an important change happens (such as an order status change or a buyer-requested cancellation) and carries the time of the order change. Your developer profile and app need the Inventory and Order Tracking role or the Amazon Fulfillment role. Amazon's SP-API developer blog and tutorial explain the migration.",
+    "impact": "If the removal took effect, order status events stop arriving for subscribers still on this type, and order intake or status updates that depend on those events are delayed until the integration moves to ORDER_CHANGE.",
+    "action": "Check subscriptions for ORDER_STATUS_CHANGE, subscribe to ORDER_CHANGE, update the event handler for its payload, and confirm order events flow end to end.",
+    "workflows": [
+      "Order sync",
+      "Notifications & events"
+    ],
+    "status": "Open",
+    "detected": "2026-12-01",
+    "assessment": {
+      "impact": {
+        "score": 3,
+        "why": "Order status events drive order workflows. Losing them disrupts those steps (a workflow disruption, not data loss), until the subscription is moved."
+      },
+      "exposure": {
+        "score": 2,
+        "why": "One notification type used for order events. This is an estimate."
+      },
+      "effort": {
+        "score": 3,
+        "why": "A different notification type with its own payload. Subscriptions must change (subscribe to ORDER_CHANGE, delete the old subscription) and handlers must read the new payload. The payload differences were not reviewed in detail."
+      },
+      "confidence": "Medium",
+      "confidenceWhy": "The removal date comes from Amazon's live schedule and the replacement from an official announcement, but the removal date has passed and no official confirmation of removal was found."
+    },
+    "sources": [
+      {
+        "label": "New blog post: Enhance your order workflow with the ORDER_CHANGE notification (Amazon)",
+        "url": "https://developer-docs.amazon.com/sp-api/changelog/new-blog-post-enhance-your-order-workflow-with-the-order_change-notification",
+        "kind": "announcement",
+        "publisher": "Amazon SP-API documentation",
+        "access": "excerpt"
+      },
+      {
+        "label": "Tutorial: Subscribe to the ORDER_CHANGE notification (Amazon SP-API Blog)",
+        "url": "https://developer-docs.amazon.com/sp-api-blog/docs/enhance-your-order-workflow-with-the-order_change-notification",
+        "kind": "migration-guide",
+        "publisher": "Amazon SP-API documentation",
+        "access": "excerpt"
+      },
+      {
+        "label": "June 2023 SP-API Release Announcement (Amazon)",
+        "url": "https://developer-docs.amazon.com/sp-api/changelog/june-2023-sp-api-release-announcement",
+        "kind": "announcement",
+        "publisher": "Amazon SP-API documentation",
+        "access": "excerpt"
+      },
+      {
+        "label": "SP-API Deprecation Schedule (Amazon)",
+        "url": "https://developer-docs.amazon.com/sp-api/docs/sp-api-deprecations",
+        "kind": "schedule",
+        "publisher": "Amazon SP-API documentation",
+        "access": "opened"
+      }
+    ],
+    "verifiedOn": "2026-12-03",
+    "verificationNotes": "Deprecation schedule opened in full (lists 29 July 2026). The ORDER_CHANGE blog, tutorial and June 2023 announcement were read as official page text returned by search, and name ORDER_CHANGE as the replacement.",
+    "unknowns": [
+      "The removal date has passed. No official statement was found confirming that the removal took effect.",
+      "Cached copies of the schedule showed 30 June 2026 for this removal. The reason and timing of that change are not documented in the sources reviewed.",
+      "The detailed payload differences between the two notification types were not reviewed."
+    ],
+    "deadlineNote": null,
+    "deprecation": {
+      "confirmed": true
+    }
+  },
+  {
+    "id": "SHP-001",
+    "marketplace": "shopify",
+    "apiService": "Admin API access tokens (offline tokens)",
+    "title": "Expiring offline access tokens required: existing public apps by Jan 1, 2027; new custom apps from Dec 1, 2026",
+    "type": "New requirement",
+    "summary": "Shopify requires expiring offline access tokens for GraphQL Admin API and REST Admin API requests. The requirement reaches different kinds of app on different dates. Existing public apps that still use non-expiring offline tokens face an enforcement timeline: delisting from the Shopify App Store and blocked new installs on January 1, 2027 (existing installs keep working), a merchant warning from January 15, 2027, and rejection of Admin API requests that present a non-expiring token (HTTP 403) from April 1, 2027, after which merchants lose access to the app until they re-authenticate. New public apps already cannot use non-expiring tokens. New custom apps and new apps created by merchants must use expiring tokens from the start for apps created on or after December 1, 2026. Custom apps and merchant-created apps created before December 1, 2026 may keep their existing offline tokens, and the enforcement timeline does not apply to them. It also does not apply to Payments Apps API requests.",
+    "affected": [
+      "Non-expiring offline access tokens used with the GraphQL Admin API and REST Admin API (existing public apps)",
+      "Offline access tokens of new custom apps and merchant-created apps created on or after December 1, 2026 (expiring tokens required from the start)"
+    ],
+    "whoAffected": "Existing public apps that use non-expiring offline access tokens: the January 1, April 1 and related enforcement dates apply to them. New public apps: already cannot use non-expiring tokens. New custom apps and apps created by merchants on or after December 1, 2026: must use expiring tokens from the start. Not covered by the timeline: custom apps and merchant-created apps created before December 1, 2026 (they may keep existing offline tokens) and Payments Apps API requests.",
+    "announced": "2026-05-20",
+    "deprecatedOn": null,
+    "deadline": "2027-01-01",
+    "deadlineMeaning": "Migration deadline for existing public apps: after this date, public apps still using non-expiring offline tokens are delisted from the Shopify App Store and blocked from new installs. Existing installs keep working until April 1, 2027.",
+    "lifecycle": {
+      "state": "scheduled"
+    },
+    "deadlineHistory": [],
+    "milestones": [
+      {
+        "date": "2026-04-01",
+        "label": "Public apps created on or after this date must already use expiring offline tokens."
+      },
+      {
+        "date": "2026-10-27",
+        "label": "Shopify published the enforcement timeline below."
+      },
+      {
+        "date": "2026-12-01",
+        "label": "New custom apps and new apps created by merchants must use expiring offline tokens from the start. Custom and merchant-created apps created before this date may keep their existing offline tokens."
+      },
+      {
+        "date": "2027-01-01",
+        "label": "Existing public apps still using non-expiring offline tokens are delisted from the Shopify App Store and blocked from new installs. Existing installs keep working."
+      },
+      {
+        "date": "2027-01-15",
+        "label": "Merchants using a non-compliant public app see a warning in the Shopify admin."
+      },
+      {
+        "date": "2027-04-01",
+        "label": "Shopify rejects GraphQL Admin API and REST Admin API requests that present a non-expiring offline token (HTTP 403). Merchants lose access to the app until they re-authenticate."
+      }
+    ],
+    "migrationPath": "Shopify's migration guide offers three ways to stop using non-expiring offline tokens. Option 1: add expiring=1 to the token requests the app already makes, so each installation moves to an expiring token the next time the app gets a new token for that store (apps built from Shopify's app templates enable the expiringOfflineAccessTokens flag). Option 2: exchange each stored non-expiring token for an expiring token pair through token exchange with no user session. This permanently invalidates the old token. Option 3: use application-only access tokens (client credentials), which are valid for up to one hour. Afterwards, check the Dev Dashboard logs for requests that still use non-expiring tokens. Shopify also offers an optional Admin API token expiry setting to enforce expiring tokens early.",
+    "impact": "A public app that misses the deadline is delisted and blocked from new installs on 1 January 2027 (existing installs keep working) and merchants see warnings from 15 January. From 1 April 2027 its Admin API requests that use non-expiring tokens are rejected and merchants lose access to the app until they re-authenticate, which stops every Admin API sync the app performs. New custom apps and merchant-created apps created from 1 December 2026 must use expiring tokens from the start.",
+    "action": "Classify each integration. Existing public apps using non-expiring tokens: choose a migration option and migrate token acquisition, storage and refresh handling before 1 January 2027. Custom or merchant-created apps created on or after 1 December 2026: use expiring tokens from the start. Custom or merchant-created apps created before that date: they may keep existing tokens under the documented scope. After migrating, check the Dev Dashboard logs for any remaining non-expiring tokens.",
+    "workflows": [
+      "Authentication"
+    ],
+    "status": "Open",
+    "detected": "2026-12-01",
+    "assessment": {
+      "impact": {
+        "score": 5,
+        "why": "From 1 April 2027 an unmigrated public app's Admin API requests are rejected and merchants lose access to the app until they re-authenticate, which stops all Admin API functionality for that app. That is a critical functionality failure for affected apps."
+      },
+      "exposure": {
+        "score": 4,
+        "why": "Authentication underlies every Admin API call an affected app makes. The enforcement timeline applies to existing public apps, and new custom and merchant-created apps are covered from 1 December 2026, but older custom apps may keep their tokens, so overall breadth depends on how many integrations are public or newly created apps. This is an estimate."
+      },
+      "effort": {
+        "score": 3,
+        "why": "Shopify documents three migration options. The smallest is adding expiring=1 to existing token requests and storing the refresh token. Bulk token exchange and application-only tokens need more work, and token storage and refresh handling must be tested."
+      },
+      "confidence": "High",
+      "confidenceWhy": "Dates and scope are stated consistently in Shopify's migration guide, its October 27, 2026 update and its May 20, 2026 announcement."
+    },
+    "sources": [
+      {
+        "label": "Migrate to expiring offline access tokens (Shopify migration guide)",
+        "url": "https://shopify.dev/docs/apps/build/authentication-authorization/migrate-to-expiring-offline-access-tokens",
+        "kind": "migration-guide",
+        "publisher": "Shopify developer documentation",
+        "access": "opened"
+      },
+      {
+        "label": "Migrate to expiring offline access tokens before January 1, 2027 (Shopify changelog, October 27, 2026)",
+        "url": "https://shopify.dev/changelog/posts/migrate-to-expiring-offline-access-tokens-before-january-2027",
+        "kind": "announcement",
+        "publisher": "Shopify developer changelog",
+        "access": "opened"
+      },
+      {
+        "label": "Expiring offline access tokens required for all public apps as of January 1, 2027 (Shopify changelog, May 20, 2026)",
+        "url": "https://shopify.dev/changelog/posts/expiring-offline-access-tokens-required-for-all-public-apps-as-of-january-1-2027",
+        "kind": "announcement",
+        "publisher": "Shopify developer changelog",
+        "access": "opened"
+      },
+      {
+        "label": "Security update: Offline token dates, new security features (Shopify developer blog, October 27, 2026)",
+        "url": "https://shopify.dev/changelog/blog/app-security-updates-october-2026.md",
+        "kind": "announcement",
+        "publisher": "Shopify developer changelog",
+        "access": "excerpt"
+      }
+    ],
+    "verifiedOn": "2026-12-03",
+    "verificationNotes": "Shopify's migration guide, the October 27, 2026 update and the May 20, 2026 announcement were opened in full. The guide is the most detailed statement of which apps are covered and is treated as authoritative where wording differs. The October 2026 security blog post was read as an official excerpt.",
+    "unknowns": [
+      "How many of an organisation's integrations are public apps using non-expiring tokens, or custom apps created on or after December 1, 2026 (no integration data is connected).",
+      "Shopify's May announcement says apps still on non-expiring tokens will receive authentication errors after January 1, while the October update and the migration guide move the HTTP 403 rejection to April 1, 2027. The later sources are treated as the current schedule.",
+      "The reviewed pages give no date after which custom or merchant-created apps created before December 1, 2026 must migrate. They say those apps may keep their existing offline tokens."
+    ],
+    "deadlineNote": null
+  },
+  {
+    "id": "SHP-002",
+    "marketplace": "shopify",
+    "apiService": "Online Store script tags (Admin GraphQL and REST APIs)",
+    "title": "Script tags stop running on storefronts on March 1, 2027",
+    "type": "Deprecation",
+    "summary": "Shopify is deprecating script tags. Since October 1, 2026, the scriptTagCreate and scriptTagUpdate mutations return a user error and the REST ScriptTag resource rejects POST and PUT. On March 1, 2027, Shopify will stop injecting script tags into storefronts. Existing script tags keep running until then. The deprecation applies to all API versions, so pinning an older version does not defer it. Script tags on the order status page were already covered by an earlier deprecation.",
+    "affected": [
+      "scriptTagCreate",
+      "scriptTagUpdate",
+      "ScriptTag REST resource (POST and PUT)",
+      "Storefront script tag injection (display_scope online_store)"
+    ],
+    "whoAffected": "Apps that create script tags with a display_scope of online_store.",
+    "announced": "2026-08-24",
+    "deprecatedOn": null,
+    "deadline": "2027-03-01",
+    "deadlineMeaning": "Shopify stops injecting script tags into storefronts.",
+    "lifecycle": {
+      "state": "scheduled"
+    },
+    "deadlineHistory": [],
+    "milestones": [
+      {
+        "date": "2026-10-01",
+        "label": "scriptTagCreate and scriptTagUpdate return a user error. Existing script tags keep running."
+      }
+    ],
+    "migrationPath": "Replace each script tag with an app embed block shipped in a theme app extension, which app users activate in the theme editor. If a script only collects analytics or conversion data, use a web pixel instead, which needs no action from the app user. The scriptTags query and scriptTagDelete mutation keep working so you can audit and clean up existing script tags.",
+    "impact": "JavaScript that an app loads on the storefront through a script tag stops running on 1 March 2027. Storefront features that depend on it stop working until they are rebuilt as app embed blocks or web pixels.",
+    "action": "Audit existing script tags, replace each with an app embed block or web pixel, and ship the theme app extension so merchants can activate it before 1 March 2027.",
+    "workflows": [
+      "Storefront & checkout"
+    ],
+    "status": "Open",
+    "detected": "2026-12-01",
+    "assessment": {
+      "impact": {
+        "score": 3,
+        "why": "Storefront features loaded by script tag stop working, a noticeable disruption to storefront functionality. The announcement does not describe order or data loss."
+      },
+      "exposure": {
+        "score": 3,
+        "why": "Affects every storefront feature an app loads through a script tag (several storefront workflows), but only storefront-injected JavaScript. This is an estimate."
+      },
+      "effort": {
+        "score": 4,
+        "why": "Replacing script tags means building and shipping a theme app extension, and merchants then activate app embed blocks themselves, so several components and a rollout step are involved."
+      },
+      "confidence": "High",
+      "confidenceWhy": "Shopify's announcement gives exact dates, scope, and a migration path, and it was read in full."
+    },
+    "sources": [
+      {
+        "label": "Script tags are deprecated and will stop running on March 1, 2027 (Shopify changelog)",
+        "url": "https://shopify.dev/changelog/posts/online-store-script-tags-deprecation",
+        "kind": "announcement",
+        "publisher": "Shopify developer changelog",
+        "access": "opened"
+      },
+      {
+        "label": "Storefront script tags (Shopify migration documentation)",
+        "url": "https://shopify.dev/docs/apps/build/online-store/script-tag-deprecation/storefront",
+        "kind": "migration-guide",
+        "publisher": "Shopify developer documentation",
+        "access": "unopened"
+      }
+    ],
+    "verifiedOn": "2026-12-03",
+    "verificationNotes": "Announcement opened in full (posted 24 August 2026, updated 2 October 2026). The linked migration documentation was not opened.",
+    "unknowns": [
+      "Which of an organisation's apps still use storefront script tags (no integration data is connected)."
+    ],
+    "deadlineNote": null,
+    "deprecation": {
+      "confirmed": true
+    }
+  },
+  {
+    "id": "SHP-003",
+    "marketplace": "shopify",
+    "apiService": "Shopify Scripts (checkout customization)",
+    "title": "Shopify Scripts stop executing on June 30, 2026; migrate to Shopify Functions",
+    "type": "Deprecation",
+    "summary": "Shopify Scripts were scheduled to stop executing entirely on June 30, 2026. Editing and publishing Scripts ended on April 15, 2026. Shopify Functions, and public apps, replace Scripts for discount, shipping and payment customizations. The end date moved twice: from August 13, 2024 to August 28, 2025 (Shopify's October 2023 update to its original announcement), and then to June 30, 2026.",
+    "affected": [
+      "Shopify Scripts (line item, shipping and payment scripts)"
+    ],
+    "whoAffected": "Merchants that use Shopify Scripts, and developers who built them.",
+    "announced": "2023-02-13",
+    "deprecatedOn": null,
+    "deadline": "2026-06-30",
+    "deadlineMeaning": "Scheduled date on which Shopify Scripts stop executing entirely. No official confirmation that this happened was found.",
+    "lifecycle": {
+      "state": "extended",
+      "outcomeConfirmed": false
+    },
+    "deadlineHistory": [
+      {
+        "deadline": "2024-08-13",
+        "note": "Original end-of-support date, announced on 13 February 2023."
+      },
+      {
+        "deadline": "2025-08-28",
+        "note": "Set by Shopify's October 2023 update to its original announcement. Shopify's API documentation also stated this date. It was later replaced by 30 June 2026."
+      }
+    ],
+    "milestones": [
+      {
+        "date": "2026-04-15",
+        "label": "Editing and publishing new Shopify Scripts is no longer possible."
+      }
+    ],
+    "migrationPath": "Migrate Script customizations to Shopify Functions. Shopify provides a Scripts customizations report that identifies which customizations can move to Functions or public apps, and a Help Center guide for the migration.",
+    "impact": "If Scripts stopped running as scheduled, custom discount, shipping and payment logic implemented in them no longer runs, so checkout behavior that relied on it changes unless it was rebuilt with Functions.",
+    "action": "Find stores still running Scripts, use Shopify's customizations report to decide which logic moves to Functions or an app, rebuild and test it, and confirm checkout behavior.",
+    "workflows": [
+      "Storefront & checkout"
+    ],
+    "status": "Open",
+    "detected": "2026-12-01",
+    "assessment": {
+      "impact": {
+        "score": 4,
+        "why": "Scripts hold custom discount, shipping and payment logic. When they stop, that checkout behavior changes or disappears unless rebuilt, a major disruption to checkout."
+      },
+      "exposure": {
+        "score": 2,
+        "why": "Limited to merchants and apps that use Scripts for checkout customizations (a narrow feature). This is an estimate."
+      },
+      "effort": {
+        "score": 4,
+        "why": "Logic must be rebuilt as Shopify Functions or replaced by an app, which is a re-implementation across components rather than a configuration change."
+      },
+      "confidence": "Medium",
+      "confidenceWhy": "Dates and the extension history are officially documented. The date has passed and no official post-deadline confirmation that Scripts stopped executing was found."
+    },
+    "sources": [
+      {
+        "label": "Shopify Scripts will be deprecated on June 30, 2026 (Shopify developer changelog, April 9, 2026)",
+        "url": "https://shopify.dev/changelog/shopify-scripts-will-be-deprecated-on-june-30-2026",
+        "kind": "announcement",
+        "publisher": "Shopify developer changelog",
+        "access": "opened"
+      },
+      {
+        "label": "Support for Shopify Scripts will end on August 13, 2024 (Shopify changelog, February 13, 2023, with October 2023 update)",
+        "url": "https://shopify.dev/changelog/support-for-shopify-scripts-will-end-on-august-13-2024",
+        "kind": "announcement",
+        "publisher": "Shopify developer changelog",
+        "access": "opened"
+      },
+      {
+        "label": "Shopify Scripts deprecation: editing ends April 15, execution ends June 30, 2026 (Shopify changelog, March 12, 2026)",
+        "url": "https://changelog.shopify.com/posts/shopify-scripts-can-no-longer-be-edited-or-published",
+        "kind": "announcement",
+        "publisher": "Shopify changelog",
+        "access": "excerpt"
+      }
+    ],
+    "verifiedOn": "2026-12-03",
+    "verificationNotes": "The April 9, 2026 post and the February 2023 announcement (with its October 2023 update) were opened in full. The March 12, 2026 merchant changelog entry was read as an excerpt from Shopify's changelog listing. A fourth link cited earlier (changelog.shopify.com/posts/shopify-scripts-deprecation) redirected to the changelog home page, so it was removed.",
+    "unknowns": [
+      "The June 30, 2026 date has passed. No official Shopify statement was found confirming that Scripts stopped executing, or that the date moved again.",
+      "When Shopify announced the move from August 28, 2025 to June 30, 2026 (the sources opened give the dates, not the announcement date).",
+      "Which stores still run Scripts (no integration data is connected)."
+    ],
+    "deadlineNote": null,
+    "deprecation": {
+      "confirmed": true
+    }
+  },
+  {
+    "id": "SHP-004",
+    "marketplace": "shopify",
+    "apiService": "Admin GraphQL API (automaticDiscounts query)",
+    "title": "The automaticDiscounts query is removed in Admin GraphQL API version 2027-01",
+    "type": "Breaking change",
+    "summary": "The deprecated automaticDiscounts query is removed from the GraphQL Admin API in version 2027-01. Requests that include it on 2027-01 return a validation error, and the DiscountAutomaticConnection and DiscountAutomaticEdge types are also removed. Apps on 2026-10 and earlier keep working unchanged while those versions are supported. Shopify supports each stable API version for a minimum of 12 months.",
+    "affected": [
+      "automaticDiscounts query",
+      "DiscountAutomaticConnection type",
+      "DiscountAutomaticEdge type"
+    ],
+    "whoAffected": "Apps that call automaticDiscounts and request API version 2027-01 or later, and tooling or generated types that reference the removed types. Apps that already use discountNodes are not affected.",
+    "announced": "2026-09-18",
+    "deprecatedOn": null,
+    "deadline": null,
+    "deadlineMeaning": null,
+    "deadlineNote": "No mandatory deadline. The query is gone in API version 2027-01, which releases on 1 January 2027. Apps on 2026-10 and earlier are unaffected while those versions are supported, and Shopify supports each stable version for a minimum of 12 months. The changelog post gives no separate migration deadline.",
+    "lifecycle": {
+      "state": "scheduled"
+    },
+    "deadlineHistory": [],
+    "milestones": [
+      {
+        "date": "2027-01-01",
+        "label": "API version 2027-01 is released (Shopify releases a version at 5pm UTC on the first day of each quarter). The automaticDiscounts query no longer exists in this version."
+      }
+    ],
+    "migrationPath": "Use the discountNodes query with query: \"method:automatic\" before upgrading to 2027-01. Move existing inline fragments onto the discount field of each DiscountNode, regenerate GraphQL types against 2027-01, and test against a development store. Note that automaticDiscountNodes is also deprecated in favour of discountNodes.",
+    "impact": "An app that reads automatic discounts with this query gets validation errors once it requests API version 2027-01 or later, so discount data stops loading in that app until the query is changed.",
+    "action": "Search for automaticDiscounts and the removed types, switch to discountNodes with method:automatic, regenerate types, and test on a development store before upgrading the pinned API version.",
+    "workflows": [
+      "Pricing updates"
+    ],
+    "status": "Open",
+    "detected": "2026-12-01",
+    "assessment": {
+      "impact": {
+        "score": 3,
+        "why": "Affected queries fail validation after the version upgrade, so discount data stops loading in that app. This is a noticeable disruption that Shopify says is avoided by migrating first."
+      },
+      "exposure": {
+        "score": 2,
+        "why": "Only apps that call this one query are affected. This is an estimate."
+      },
+      "effort": {
+        "score": 2,
+        "why": "Shopify gives a direct query replacement and a before/after example, so a small code change plus type regeneration and testing."
+      },
+      "confidence": "High",
+      "confidenceWhy": "Shopify's announcement was opened in full and states what changes, who is affected, and how to migrate."
+    },
+    "sources": [
+      {
+        "label": "The automaticDiscounts query is removed in API version 2027-01 (Shopify changelog, September 18, 2026)",
+        "url": "https://shopify.dev/changelog/automaticdiscounts-query-is-removed-in-api-version-2027-01",
+        "kind": "announcement",
+        "publisher": "Shopify developer changelog",
+        "access": "opened"
+      },
+      {
+        "label": "About Shopify API versioning (release schedule)",
+        "url": "https://shopify.dev/docs/api/usage/versioning",
+        "kind": "documentation",
+        "publisher": "Shopify developer documentation",
+        "access": "opened"
+      }
+    ],
+    "verifiedOn": "2026-12-03",
+    "verificationNotes": "The announcement and Shopify's versioning page were both opened in full.",
+    "unknowns": [
+      "There is no fixed date by which an app must migrate. It depends on when the app upgrades its API version or its pinned version is retired.",
+      "Which apps call the query (no integration data is connected)."
+    ],
+    "deprecation": {
+      "confirmed": true
+    }
+  },
+  {
+    "id": "SHP-005",
+    "marketplace": "shopify",
+    "apiService": "REST Admin API",
+    "title": "REST Admin API is legacy, with no removal date found; new public apps must use the GraphQL Admin API",
+    "type": "New requirement",
+    "summary": "Shopify's REST Admin API reference states that the REST Admin API is a legacy API as of October 1, 2024, and that since April 1, 2025 all new public apps must be built exclusively with the GraphQL Admin API. The requirement applies to new public apps. The legacy designation is context, not a retirement notice: no universal removal date for existing integrations was identified in the reviewed official sources. The reference also notes that some newer platform features may only be available in GraphQL.",
+    "affected": [
+      "REST Admin API (all resources)"
+    ],
+    "whoAffected": "New public apps, which must use only the GraphQL Admin API. Existing apps and integrations that use the REST Admin API have no removal date in the reviewed sources.",
+    "announced": null,
+    "deprecatedOn": null,
+    "deadline": null,
+    "deadlineMeaning": null,
+    "deadlineNote": "The legacy designation does not set a retirement date. No universal removal or migration deadline for existing integrations was identified in the reviewed official sources. The absence of a date is our finding, not a statement by Shopify.",
+    "lifecycle": {
+      "state": "scheduled"
+    },
+    "deadlineHistory": [],
+    "milestones": [
+      {
+        "date": "2024-10-01",
+        "label": "The REST Admin API is designated a legacy API."
+      },
+      {
+        "date": "2025-04-01",
+        "label": "All new public apps must be built exclusively with the GraphQL Admin API."
+      }
+    ],
+    "migrationPath": "Build and migrate to the GraphQL Admin API. Shopify's reference notes that some newer platform features may only be available in GraphQL.",
+    "impact": "No removal is announced, so nothing is known to break on a set date. The practical effects today are that new features reach only GraphQL and that REST cannot be used for new public apps. A future removal date, if announced, would change the urgency.",
+    "action": "New public apps must use the GraphQL Admin API. For existing integrations, inventory REST Admin API usage, avoid new REST dependencies, plan a staged move to GraphQL, and watch Shopify's changelog for a removal date.",
+    "workflows": [
+      "Product listings",
+      "Order sync",
+      "Inventory sync"
+    ],
+    "status": "Open",
+    "detected": "2026-12-01",
+    "assessment": {
+      "impact": {
+        "score": 2,
+        "why": "No removal has been announced, so nothing is known to stop working. The documented consequences are limited to no new features and restrictions for new public apps."
+      },
+      "exposure": {
+        "score": 4,
+        "why": "REST is likely to be used broadly across existing Shopify integrations. This is an estimate of potential breadth, not measured."
+      },
+      "effort": {
+        "score": 4,
+        "why": "Moving a REST integration to GraphQL means rewriting requests and response handling across components. This is an estimate."
+      },
+      "confidence": "Medium",
+      "confidenceWhy": "The legacy status is stated on Shopify's current reference page. The absence of a removal date is a finding of absence, not a statement by Shopify."
+    },
+    "sources": [
+      {
+        "label": "REST Admin API reference (Shopify)",
+        "url": "https://shopify.dev/docs/api/admin-rest",
+        "kind": "documentation",
+        "publisher": "Shopify developer documentation",
+        "access": "opened"
+      },
+      {
+        "label": "Starting April 2025, new public apps submitted to Shopify app store must use GraphQL (Shopify changelog)",
+        "url": "https://shopify.dev/changelog/starting-april-2025-new-public-apps-submitted-to-shopify-app-store-must-use-graphql",
+        "kind": "announcement",
+        "publisher": "Shopify developer changelog",
+        "access": "excerpt"
+      }
+    ],
+    "verifiedOn": "2026-12-03",
+    "verificationNotes": "The current REST Admin API reference (version 2026-10) was opened in full. The April 2025 changelog post was read as an official excerpt. A search for a later removal announcement found none. The record is classed as a new requirement because the sources impose a requirement on new public apps and give no retirement date for existing integrations.",
+    "unknowns": [
+      "Whether and when Shopify will set a removal date for existing REST Admin API apps.",
+      "How much of an organisation's Shopify integration still uses REST (no integration data is connected).",
+      "Shopify's reference points to no REST-to-GraphQL migration guide in the page text we read, so the migration path is limited to 'use GraphQL'."
+    ]
+  },
+  {
+    "id": "EBY-001",
+    "marketplace": "ebay",
+    "apiService": "Trading API (GetOrders)",
+    "title": "Trading API GetOrders will be decommissioned on June 30, 2027",
+    "type": "Deprecation",
+    "summary": "eBay has deprecated the Trading API GetOrders call and will decommission it on June 30, 2027.",
+    "affected": [
+      "GetOrders (Trading API)"
+    ],
+    "whoAffected": "Applications that use the Trading API GetOrders call.",
+    "announced": null,
+    "deprecatedOn": "2026-11-06",
+    "deadline": "2027-06-30",
+    "deadlineMeaning": "Decommission date: the GetOrders call is decommissioned.",
+    "lifecycle": {
+      "state": "scheduled"
+    },
+    "deadlineHistory": [],
+    "milestones": [],
+    "migrationPath": "Developers who only use GetOrders to get paid orders can use the Fulfillment API. Developers who use it to get paid and unpaid orders (also known as item commitments) should consider migrating to the GraphQL Order and Item Commitment APIs. eBay's Modern APIs Migration Guide covers the mapping.",
+    "impact": "After decommission, GetOrders calls fail, so an integration that retrieves eBay orders through the Trading API would stop receiving order data until moved to the Fulfillment or GraphQL APIs.",
+    "action": "Find GetOrders calls, decide whether the Fulfillment API (paid orders) or the GraphQL Order and Item Commitment APIs (paid and unpaid) fits, migrate using eBay's guide, and test before the decommission date.",
+    "workflows": [
+      "Order sync"
+    ],
+    "status": "Open",
+    "detected": "2026-12-01",
+    "assessment": {
+      "impact": {
+        "score": 5,
+        "why": "Order retrieval is a core function. If the call is decommissioned, an integration that depends on it stops receiving orders, a critical functionality failure for that integration."
+      },
+      "exposure": {
+        "score": 4,
+        "why": "Order retrieval typically feeds several functions (order management, fulfillment, finance). This is an estimate of potential breadth."
+      },
+      "effort": {
+        "score": 4,
+        "why": "The move is from a legacy XML Trading API call to different REST or GraphQL APIs, depending on the use case, so several components are likely to change."
+      },
+      "confidence": "High",
+      "confidenceWhy": "eBay's live deprecation page gives the same date in its date column and its note, and names the alternatives."
+    },
+    "sources": [
+      {
+        "label": "API Deprecation Status (eBay Developers Program)",
+        "url": "https://developer.ebay.com/develop/get-started/api-deprecation-status",
+        "kind": "schedule",
+        "publisher": "eBay Developers Program",
+        "access": "opened"
+      },
+      {
+        "label": "Modern APIs Migration Guide (eBay)",
+        "url": "https://developer.ebay.com/develop/guides/sell/modern-apis-migration-guide",
+        "kind": "migration-guide",
+        "publisher": "eBay Developers Program",
+        "access": "excerpt"
+      }
+    ],
+    "verifiedOn": "2026-12-03",
+    "verificationNotes": "eBay's deprecation status page opened in full. The migration guide was read as an official excerpt.",
+    "unknowns": [
+      "The date eBay first published the deprecation (the page gives a deprecation date of 6 November 2026).",
+      "Whether any particular integration still calls GetOrders (no integration data is connected)."
+    ],
+    "deadlineNote": null,
+    "deprecation": {
+      "confirmed": true
+    }
+  },
+  {
+    "id": "EBY-002",
+    "marketplace": "ebay",
+    "apiService": "Trading API (CompleteSale)",
+    "title": "Trading API CompleteSale will be decommissioned on June 30, 2027",
+    "type": "Deprecation",
+    "summary": "eBay has deprecated the Trading API CompleteSale call and will decommission it on June 30, 2027. The call's jobs are split across other APIs.",
+    "affected": [
+      "CompleteSale (Trading API)"
+    ],
+    "whoAffected": "Applications that use the Trading API CompleteSale call.",
+    "announced": null,
+    "deprecatedOn": "2026-11-13",
+    "deadline": "2027-06-30",
+    "deadlineMeaning": "Decommission date: the CompleteSale call is decommissioned.",
+    "lifecycle": {
+      "state": "scheduled"
+    },
+    "deadlineHistory": [],
+    "milestones": [],
+    "migrationPath": "Use the Sell Order API for paid-status updates, the Fulfillment API for shipment tracking updates, and the Feedback API for buyer feedback. See the Trading API after-sale calls section of eBay's Modern APIs Migration Guide.",
+    "impact": "After decommission, CompleteSale calls fail, so paid-status updates, shipment tracking updates and buyer feedback sent through this call would stop until moved to the replacement APIs.",
+    "action": "Find CompleteSale calls, split them by purpose (paid status, shipment tracking, feedback), migrate each to its replacement API, and test before the decommission date.",
+    "workflows": [
+      "Fulfillment & tracking",
+      "Order sync"
+    ],
+    "status": "Open",
+    "detected": "2026-12-01",
+    "assessment": {
+      "impact": {
+        "score": 4,
+        "why": "Post-sale updates (paid status, shipment tracking, feedback) support fulfillment and customer-facing order status. Losing them is a major workflow disruption for integrations that use the call."
+      },
+      "exposure": {
+        "score": 3,
+        "why": "Several post-sale steps within the order function use this one call. This is an estimate."
+      },
+      "effort": {
+        "score": 4,
+        "why": "One call is replaced by three different APIs, so the work spans several components."
+      },
+      "confidence": "High",
+      "confidenceWhy": "eBay's live deprecation page states the date and the three replacement APIs."
+    },
+    "sources": [
+      {
+        "label": "API Deprecation Status (eBay Developers Program)",
+        "url": "https://developer.ebay.com/develop/get-started/api-deprecation-status",
+        "kind": "schedule",
+        "publisher": "eBay Developers Program",
+        "access": "opened"
+      },
+      {
+        "label": "Modern APIs Migration Guide (eBay)",
+        "url": "https://developer.ebay.com/develop/guides/sell/modern-apis-migration-guide",
+        "kind": "migration-guide",
+        "publisher": "eBay Developers Program",
+        "access": "excerpt"
+      }
+    ],
+    "verifiedOn": "2026-12-03",
+    "verificationNotes": "eBay's deprecation status page opened in full. The migration guide was read as an official excerpt.",
+    "unknowns": [
+      "The date eBay first published the deprecation (the page gives a deprecation date of 13 November 2026).",
+      "Whether any particular integration still calls CompleteSale (no integration data is connected)."
+    ],
+    "deadlineNote": null,
+    "deprecation": {
+      "confirmed": true
+    }
+  },
+  {
+    "id": "EBY-003",
+    "marketplace": "ebay",
+    "apiService": "Trading API (GeteBayDetails)",
+    "title": "Trading API GeteBayDetails will be decommissioned on June 30, 2027",
+    "type": "Deprecation",
+    "summary": "eBay has deprecated the Trading API GeteBayDetails call and will decommission it on June 30, 2027. Its data points will be replaced by the shipping-related and other methods of the Metadata API. eBay publishes a GeteBayDetails migration guide with full details and field mappings.",
+    "affected": [
+      "GeteBayDetails (Trading API)"
+    ],
+    "whoAffected": "Applications that use the Trading API GeteBayDetails call.",
+    "announced": null,
+    "deprecatedOn": "2026-09-21",
+    "deadline": "2027-06-30",
+    "deadlineMeaning": "Decommission date: the GeteBayDetails call is decommissioned.",
+    "lifecycle": {
+      "state": "scheduled"
+    },
+    "deadlineHistory": [],
+    "milestones": [],
+    "migrationPath": "Use the shipping-related and other methods of the Metadata API. The GeteBayDetails Migration Guide gives full details and field mappings.",
+    "impact": "Applications that read eBay reference data (such as shipping service details) through GeteBayDetails lose that data after decommission until they switch to the Metadata API.",
+    "action": "Find GeteBayDetails calls, map each data point to a Metadata API method using eBay's field mapping, and test before the decommission date.",
+    "workflows": [
+      "Product listings"
+    ],
+    "status": "Open",
+    "detected": "2026-12-01",
+    "assessment": {
+      "impact": {
+        "score": 3,
+        "why": "Reference data supports listing and shipping setup. Losing it disrupts those steps noticeably, but a documented replacement with field mappings exists."
+      },
+      "exposure": {
+        "score": 3,
+        "why": "Reference data is read by several listing and shipping-setup steps. This is an estimate."
+      },
+      "effort": {
+        "score": 3,
+        "why": "eBay provides a migration guide with field mappings, so a moderate change is expected."
+      },
+      "confidence": "Medium",
+      "confidenceWhy": "The live page gives June 30, 2027 in both its date column and its note, but an earlier cached copy of the same page said March 15, 2027."
+    },
+    "sources": [
+      {
+        "label": "API Deprecation Status (eBay Developers Program)",
+        "url": "https://developer.ebay.com/develop/get-started/api-deprecation-status",
+        "kind": "schedule",
+        "publisher": "eBay Developers Program",
+        "access": "opened"
+      },
+      {
+        "label": "GeteBayDetails Migration Guide (eBay)",
+        "url": "https://developer.ebay.com/api-docs/user-guides/static/trading-user-guide/migration-gebd.html",
+        "kind": "migration-guide",
+        "publisher": "eBay Developers Program",
+        "access": "unopened"
+      }
+    ],
+    "verifiedOn": "2026-12-03",
+    "verificationNotes": "eBay's deprecation status page opened in full. The linked field-mapping guide was not opened.",
+    "unknowns": [
+      "An earlier cached copy of eBay's page listed March 15, 2027. The live page says June 30, 2027. Whether this was an extension is not documented, so it is not classed as one.",
+      "The field-level mapping was not reviewed."
+    ],
+    "deadlineNote": null,
+    "deprecation": {
+      "confirmed": true
+    }
+  },
+  {
+    "id": "EBY-004",
+    "marketplace": "ebay",
+    "apiService": "Trading API (UploadSiteHostedPictures)",
+    "title": "Trading API UploadSiteHostedPictures has been decommissioned; use the Media API",
+    "type": "Removal",
+    "summary": "eBay lists the Trading API call UploadSiteHostedPictures as decommissioned, with a decommission date of September 30, 2026. eBay recommends the createImageFromFile and createImageFromUrl methods of the Media API.",
+    "affected": [
+      "UploadSiteHostedPictures (Trading API)"
+    ],
+    "whoAffected": "Applications that used the Trading API UploadSiteHostedPictures call.",
+    "announced": null,
+    "deprecatedOn": null,
+    "deadline": "2026-09-30",
+    "deadlineMeaning": "Decommission date: the call has been decommissioned.",
+    "lifecycle": {
+      "state": "decommissioned",
+      "outcomeConfirmed": true,
+      "apiStillWorks": false
+    },
+    "deadlineHistory": [],
+    "milestones": [],
+    "migrationPath": "Use the createImageFromFile and createImageFromUrl methods of the Media API.",
+    "impact": "Integrations that still upload listing pictures through this call can no longer do so, which blocks picture upload for new or revised listings until they switch to the Media API.",
+    "action": "Replace UploadSiteHostedPictures with createImageFromFile or createImageFromUrl, then re-test listing creation and revision with pictures.",
+    "workflows": [
+      "Product listings"
+    ],
+    "status": "Open",
+    "detected": "2026-12-01",
+    "assessment": {
+      "impact": {
+        "score": 3,
+        "why": "Picture upload is part of listing creation and revision. If it fails, that workflow is noticeably disrupted, but a documented alternative exists."
+      },
+      "exposure": {
+        "score": 3,
+        "why": "Several listing steps use picture upload. This is an estimate."
+      },
+      "effort": {
+        "score": 3,
+        "why": "Two Media API methods replace the call. Request and authentication changes are likely but limited to the picture-upload step."
+      },
+      "confidence": "High",
+      "confidenceWhy": "eBay's page states in the past tense that the call has been decommissioned and names the replacement methods."
+    },
+    "sources": [
+      {
+        "label": "API Deprecation Status (eBay Developers Program)",
+        "url": "https://developer.ebay.com/develop/get-started/api-deprecation-status",
+        "kind": "schedule",
+        "publisher": "eBay Developers Program",
+        "access": "opened"
+      }
+    ],
+    "verifiedOn": "2026-12-03",
+    "verificationNotes": "eBay's deprecation status page opened in full (decommissioned table).",
+    "unknowns": [
+      "When eBay first announced the deprecation (the page gives only the decommission date).",
+      "Whether any particular integration still calls the removed method (no integration data is connected)."
+    ],
+    "deadlineNote": null
+  },
+  {
+    "id": "EBY-005",
+    "marketplace": "ebay",
+    "apiService": "Post-Order API",
+    "title": "Post-Order API: 16 return-handling methods decommissioned on January 20, 2026",
+    "type": "Removal",
+    "summary": "eBay decommissioned 16 Post-Order API methods on January 20, 2026. eBay's release notes (version 2.8.0) say the deprecated calls were decommissioned and removed from the documentation, together with ten associated request and response types. By name, the methods cover return drafts, return shipping labels, shipment tracking and refund-status updates. eBay lists this as one of four 2026 batches of Post-Order API decommissions (January 20, February 2, March 2 and March 16).",
+    "affected": [
+      "Cancel Return Request",
+      "Check Return Eligibility",
+      "Check Shipping Label Print Eligibility",
+      "Create Return Draft",
+      "Delete Return Request Draft File",
+      "Get Return Draft",
+      "Get Return Request Draft Files",
+      "Initiate Return Shipping Label",
+      "Mark Return Refund Received",
+      "Mark Return Refund Sent",
+      "Mark Return Shipped",
+      "Send Return Shipping Label",
+      "Update Shipment Tracking Info",
+      "Update Return Draft",
+      "Upload Return Request Draft File",
+      "Void Shipping Label"
+    ],
+    "whoAffected": "Applications that called the listed Post-Order API methods.",
+    "announced": null,
+    "deprecatedOn": null,
+    "deadline": "2026-01-20",
+    "deadlineMeaning": "Decommission date: the 16 listed methods were decommissioned from the Post-Order API.",
+    "deadlineNote": null,
+    "lifecycle": {
+      "state": "decommissioned",
+      "outcomeConfirmed": true,
+      "apiStillWorks": false
+    },
+    "deadlineHistory": [],
+    "milestones": [],
+    "migrationPath": "The decommission notices do not name a replacement for these methods. eBay's Modern APIs Migration Guide covers moving from legacy APIs to newer REST and GraphQL APIs; whether it maps these specific methods was not reviewed.",
+    "impact": "Programmatic return handling through these 16 methods is no longer possible. Integrations that create or manage returns, return shipping labels or refund-status updates through them can no longer do so through the API. Whether sellers have other ways to handle returns is not covered by the sources reviewed.",
+    "action": "Identify any calls to the 16 listed methods, find their replacements (start with eBay's Modern APIs Migration Guide), and rebuild the affected return steps.",
+    "workflows": [
+      "Returns & refunds"
+    ],
+    "status": "Open",
+    "detected": "2026-12-01",
+    "assessment": {
+      "impact": {
+        "score": 3,
+        "why": "These methods cover much of the return lifecycle (drafts, labels, tracking, refund status), so integrations that depend on them lose that automation, a noticeable workflow disruption. Whether non-API workarounds exist is not covered by the sources reviewed."
+      },
+      "exposure": {
+        "score": 3,
+        "why": "Sixteen methods across the return lifecycle within one business function. This is an estimate of potential breadth, not measured against any real integration."
+      },
+      "effort": {
+        "score": 4,
+        "why": "Sixteen methods must be re-implemented against replacement APIs, and the per-method mapping was not reviewed. This is an estimate."
+      },
+      "confidence": "Medium",
+      "confidenceWhy": "The decommissioning and its date are documented on eBay's status page and in its release notes (version 2.8.0). Replacements and the effect on any particular integration are not verified."
+    },
+    "sources": [
+      {
+        "label": "API Deprecation Status (eBay Developers Program)",
+        "url": "https://developer.ebay.com/develop/get-started/api-deprecation-status",
+        "kind": "schedule",
+        "publisher": "eBay Developers Program",
+        "access": "opened"
+      },
+      {
+        "label": "Post-Order API Release Notes, version 2.8.0 (eBay, published 17 Feb 2026)",
+        "url": "https://developer.ebay.com/develop/api/post-order-api/release-notes",
+        "kind": "release-notes",
+        "publisher": "eBay Developers Program",
+        "access": "opened"
+      },
+      {
+        "label": "Modern APIs Migration Guide (eBay)",
+        "url": "https://developer.ebay.com/develop/guides/sell/modern-apis-migration-guide",
+        "kind": "migration-guide",
+        "publisher": "eBay Developers Program",
+        "access": "excerpt"
+      }
+    ],
+    "verifiedOn": "2026-12-03",
+    "verificationNotes": "eBay's deprecation status page and the Post-Order API release notes were both opened in full. Both list these 16 methods as decommissioned on 2026-01-20. The release notes (version 2.8.0, published 2026-02-17) say the calls were decommissioned and removed from the documentation.",
+    "unknowns": [
+      "The replacement for each decommissioned method (eBay's notices do not name one).",
+      "When eBay first announced the deprecation of these methods (neither official page gives it).",
+      "Whether any particular integration still calls these methods (no integration data is connected)."
+    ]
+  },
+  {
+    "id": "EBY-006",
+    "marketplace": "ebay",
+    "apiService": "Return Management API",
+    "title": "Return Management API is deprecated; decommission date not yet announced",
+    "type": "Deprecation",
+    "summary": "eBay deprecated all methods of the Return Management API on February 3, 2023. They are scheduled to be decommissioned, and eBay says the official decommission date will be announced once determined. eBay says the API is out of sync with return management flows on eBay.",
+    "affected": [
+      "All Return Management API methods"
+    ],
+    "whoAffected": "Current users of the Return Management API, and anyone who wants to manage return requests programmatically.",
+    "announced": null,
+    "deprecatedOn": "2023-02-03",
+    "deadline": null,
+    "deadlineMeaning": null,
+    "deadlineNote": "eBay lists the decommission date as TBD and says it will be announced once determined.",
+    "lifecycle": {
+      "state": "scheduled"
+    },
+    "deadlineHistory": [],
+    "milestones": [],
+    "migrationPath": "eBay's page tells users to migrate to the Post-Order API. However, many Post-Order return methods were themselves decommissioned in 2026 (see EBY-005, EBY-008, EBY-009 and EBY-010), so eBay's recommended path appears out of date. See eBay's Modern APIs Migration Guide for current replacements.",
+    "impact": "Calls to the Return Management API may stop working on a date eBay has not announced. Integrations still using it have no confirmed timeline and an unclear replacement path.",
+    "action": "Confirm whether any integration still uses the Return Management API, and plan a move to the replacements named in eBay's Modern APIs Migration Guide.",
+    "workflows": [
+      "Returns & refunds"
+    ],
+    "status": "Open",
+    "detected": "2026-12-01",
+    "assessment": {
+      "impact": {
+        "score": 3,
+        "why": "If the API is decommissioned, return management through it stops, a noticeable workflow disruption. No date is set."
+      },
+      "exposure": {
+        "score": 2,
+        "why": "Limited to integrations that still use this older returns API. This is an estimate."
+      },
+      "effort": {
+        "score": 3,
+        "why": "Replacement APIs exist, but the correct current path is unclear from eBay's own page, so the effort is an uncertain estimate."
+      },
+      "confidence": "Low",
+      "confidenceWhy": "No decommission date is published, and eBay's recommended alternative appears to be partly decommissioned itself."
+    },
+    "sources": [
+      {
+        "label": "API Deprecation Status (eBay Developers Program)",
+        "url": "https://developer.ebay.com/develop/get-started/api-deprecation-status",
+        "kind": "schedule",
+        "publisher": "eBay Developers Program",
+        "access": "opened"
+      },
+      {
+        "label": "Modern APIs Migration Guide (eBay)",
+        "url": "https://developer.ebay.com/develop/guides/sell/modern-apis-migration-guide",
+        "kind": "migration-guide",
+        "publisher": "eBay Developers Program",
+        "access": "excerpt"
+      }
+    ],
+    "verifiedOn": "2026-12-03",
+    "verificationNotes": "eBay's deprecation status page opened in full.",
+    "unknowns": [
+      "The decommission date (listed as TBD).",
+      "The correct current replacement for each method."
+    ],
+    "deprecation": {
+      "confirmed": true
+    }
+  },
+  {
+    "id": "EBY-007",
+    "marketplace": "ebay",
+    "apiService": "Trading API (ShoppingCartItemEndingSoon notification)",
+    "title": "ShoppingCartItemEndingSoon notification event will be decommissioned on January 11, 2027",
+    "type": "Deprecation",
+    "summary": "eBay is decommissioning the Trading API notification event ShoppingCartItemEndingSoon on January 11, 2027, saying the event had little to no use.",
+    "affected": [
+      "ShoppingCartItemEndingSoon (Trading API notification event)"
+    ],
+    "whoAffected": "Applications subscribed to the ShoppingCartItemEndingSoon notification event.",
+    "announced": null,
+    "deprecatedOn": "2026-09-02",
+    "deadline": "2027-01-11",
+    "deadlineMeaning": "Decommission date: the notification event is decommissioned.",
+    "lifecycle": {
+      "state": "scheduled"
+    },
+    "deadlineHistory": [],
+    "milestones": [],
+    "migrationPath": null,
+    "impact": "Subscribers stop receiving this notification. eBay describes it as having little to no use.",
+    "action": "Check whether any integration subscribes to this event and remove the subscription before the decommission date.",
+    "workflows": [
+      "Notifications & events"
+    ],
+    "status": "Open",
+    "detected": "2026-12-01",
+    "assessment": {
+      "impact": {
+        "score": 1,
+        "why": "eBay says the event has little to no use, so the consequence of losing it is negligible."
+      },
+      "exposure": {
+        "score": 1,
+        "why": "An isolated notification event. This is an estimate."
+      },
+      "effort": {
+        "score": 1,
+        "why": "Removing an unused subscription is a minor configuration change."
+      },
+      "confidence": "High",
+      "confidenceWhy": "eBay's page gives the date and states the reason."
+    },
+    "sources": [
+      {
+        "label": "API Deprecation Status (eBay Developers Program)",
+        "url": "https://developer.ebay.com/develop/get-started/api-deprecation-status",
+        "kind": "schedule",
+        "publisher": "eBay Developers Program",
+        "access": "opened"
+      }
+    ],
+    "verifiedOn": "2026-12-03",
+    "verificationNotes": "eBay's deprecation status page opened in full.",
+    "unknowns": [
+      "No replacement is documented (eBay says the event had little to no use).",
+      "Whether any integration subscribes to it (no integration data is connected)."
+    ],
+    "deadlineNote": null,
+    "deprecation": {
+      "confirmed": true
+    }
+  },
+  {
+    "id": "EBY-008",
+    "marketplace": "ebay",
+    "apiService": "Post-Order API",
+    "title": "Post-Order API: four return and inquiry methods decommissioned on February 2, 2026",
+    "type": "Removal",
+    "summary": "eBay decommissioned four Post-Order API methods on February 2, 2026: Get Return Estimate, Get Return Shipping Label, Submit Return File and Check Inquiry Eligibility. eBay's release notes (version 2.8.0) say the calls were decommissioned and removed from the documentation, along with 14 associated types. eBay lists this as one of four 2026 batches of Post-Order API decommissions (January 20, February 2, March 2 and March 16).",
+    "affected": [
+      "Get Return Estimate",
+      "Get Return Shipping Label",
+      "Submit Return File",
+      "Check Inquiry Eligibility"
+    ],
+    "whoAffected": "Applications that called the listed Post-Order API methods.",
+    "announced": null,
+    "deprecatedOn": null,
+    "deadline": "2026-02-02",
+    "deadlineMeaning": "Decommission date: the four listed methods were decommissioned from the Post-Order API.",
+    "deadlineNote": null,
+    "lifecycle": {
+      "state": "decommissioned",
+      "outcomeConfirmed": true,
+      "apiStillWorks": false
+    },
+    "deadlineHistory": [],
+    "milestones": [],
+    "migrationPath": "The decommission notices do not name a replacement for these methods. eBay's Modern APIs Migration Guide covers moving from legacy APIs to newer REST and GraphQL APIs; whether it maps these specific methods was not reviewed.",
+    "impact": "Integrations that retrieved return estimates or return shipping labels, submitted return files, or checked inquiry eligibility through these methods can no longer do so through the API. Whether sellers have other ways to do these steps is not covered by the sources reviewed.",
+    "action": "Identify any calls to the four listed methods, find their replacements (start with eBay's Modern APIs Migration Guide), and rebuild those steps.",
+    "workflows": [
+      "Returns & refunds"
+    ],
+    "status": "Open",
+    "detected": "2026-12-01",
+    "assessment": {
+      "impact": {
+        "score": 2,
+        "why": "By name, these four methods support specific return and inquiry steps (an estimate, a label, a file submission, an eligibility check) rather than the main return actions, so the loss is a limited functionality impact. This is a judgement from the method names."
+      },
+      "exposure": {
+        "score": 2,
+        "why": "Four methods used in return and inquiry steps. This is an estimate of potential breadth, not measured against any real integration."
+      },
+      "effort": {
+        "score": 2,
+        "why": "Four methods to replace. The per-method mapping was not reviewed, so this is an estimate."
+      },
+      "confidence": "Medium",
+      "confidenceWhy": "The decommissioning and its date are documented on eBay's status page and in its release notes (version 2.8.0). Replacements and the effect on any particular integration are not verified."
+    },
+    "sources": [
+      {
+        "label": "API Deprecation Status (eBay Developers Program)",
+        "url": "https://developer.ebay.com/develop/get-started/api-deprecation-status",
+        "kind": "schedule",
+        "publisher": "eBay Developers Program",
+        "access": "opened"
+      },
+      {
+        "label": "Post-Order API Release Notes, version 2.8.0 (eBay, published 17 Feb 2026)",
+        "url": "https://developer.ebay.com/develop/api/post-order-api/release-notes",
+        "kind": "release-notes",
+        "publisher": "eBay Developers Program",
+        "access": "opened"
+      },
+      {
+        "label": "Modern APIs Migration Guide (eBay)",
+        "url": "https://developer.ebay.com/develop/guides/sell/modern-apis-migration-guide",
+        "kind": "migration-guide",
+        "publisher": "eBay Developers Program",
+        "access": "excerpt"
+      }
+    ],
+    "verifiedOn": "2026-12-03",
+    "verificationNotes": "eBay's deprecation status page and the Post-Order API release notes were both opened in full. Both list these four methods as decommissioned on 2026-02-02. The release notes (version 2.8.0, published 2026-02-17) say the calls were decommissioned and removed from the documentation.",
+    "unknowns": [
+      "The replacement for each decommissioned method (eBay's notices do not name one).",
+      "When eBay first announced the deprecation of these methods (neither official page gives it).",
+      "Whether any particular integration still calls these methods (no integration data is connected)."
+    ]
+  },
+  {
+    "id": "EBY-009",
+    "marketplace": "ebay",
+    "apiService": "Post-Order API",
+    "title": "Post-Order API: five case, return-address and cancellation methods decommissioned on March 2, 2026",
+    "type": "Removal",
+    "summary": "eBay decommissioned five Post-Order API methods on March 2, 2026: Close Case, Issue Case Refund, Provide Case Shipment Info, Provides Return Address and Confirm Cancellation Refund. eBay's release notes (version 2.9.0) say the calls were decommissioned and removed from the documentation, along with five associated request types (BuyerCloseCaseRequest, CaseVoluntaryRefundRequest, ProvideShipmentInfoRequest, ReturnAddressRequest and ConfirmRefundRequest). eBay lists the five together. By name, three concern cases, one concerns a return address, and one concerns cancellation refunds. eBay lists this as one of four 2026 batches of Post-Order API decommissions (January 20, February 2, March 2 and March 16).",
+    "affected": [
+      "Close Case",
+      "Issue Case Refund",
+      "Provide Case Shipment Info",
+      "Provides Return Address",
+      "Confirm Cancellation Refund"
+    ],
+    "whoAffected": "Applications that called the listed Post-Order API methods.",
+    "announced": null,
+    "deprecatedOn": null,
+    "deadline": "2026-03-02",
+    "deadlineMeaning": "Decommission date: the five listed methods were decommissioned from the Post-Order API.",
+    "deadlineNote": null,
+    "lifecycle": {
+      "state": "decommissioned",
+      "outcomeConfirmed": true,
+      "apiStillWorks": false
+    },
+    "deadlineHistory": [],
+    "milestones": [],
+    "migrationPath": "The decommission notices do not name a replacement for these methods. eBay's Modern APIs Migration Guide covers moving from legacy APIs to newer REST and GraphQL APIs; whether it maps these specific methods was not reviewed.",
+    "impact": "Integrations that closed cases, issued case refunds, provided case shipment information, provided return addresses or confirmed cancellation refunds through these methods can no longer do so through the API. Whether sellers have other ways to do these steps is not covered by the sources reviewed.",
+    "action": "Identify any calls to the five listed methods, find their replacements (start with eBay's Modern APIs Migration Guide), and rebuild those case, return-address and cancellation-refund steps.",
+    "workflows": [
+      "Returns & refunds"
+    ],
+    "status": "Open",
+    "detected": "2026-12-01",
+    "assessment": {
+      "impact": {
+        "score": 3,
+        "why": "Issuing refunds and closing cases are money-affecting steps in post-sale handling, so integrations that depend on these methods face a noticeable workflow disruption. Whether non-API workarounds exist is not covered by the sources reviewed."
+      },
+      "exposure": {
+        "score": 2,
+        "why": "Five methods concentrated in case, return-address and cancellation-refund steps. This is an estimate of potential breadth, not measured against any real integration."
+      },
+      "effort": {
+        "score": 3,
+        "why": "Five methods across three kinds of step must move to replacement APIs, and the per-method mapping was not reviewed. This is an estimate."
+      },
+      "confidence": "Medium",
+      "confidenceWhy": "The decommissioning and its date are documented on eBay's status page and in its release notes (version 2.9.0). Replacements and the effect on any particular integration are not verified."
+    },
+    "sources": [
+      {
+        "label": "API Deprecation Status (eBay Developers Program)",
+        "url": "https://developer.ebay.com/develop/get-started/api-deprecation-status",
+        "kind": "schedule",
+        "publisher": "eBay Developers Program",
+        "access": "opened"
+      },
+      {
+        "label": "Post-Order API Release Notes, version 2.9.0 (eBay, published 14 Apr 2026)",
+        "url": "https://developer.ebay.com/develop/api/post-order-api/release-notes",
+        "kind": "release-notes",
+        "publisher": "eBay Developers Program",
+        "access": "opened"
+      },
+      {
+        "label": "Modern APIs Migration Guide (eBay)",
+        "url": "https://developer.ebay.com/develop/guides/sell/modern-apis-migration-guide",
+        "kind": "migration-guide",
+        "publisher": "eBay Developers Program",
+        "access": "excerpt"
+      }
+    ],
+    "verifiedOn": "2026-12-03",
+    "verificationNotes": "eBay's deprecation status page and the Post-Order API release notes were both opened in full. Both list these five methods as decommissioned on 2026-03-02. The release notes (version 2.9.0, published 2026-04-14) say the calls were decommissioned and removed from the documentation.",
+    "unknowns": [
+      "The replacement for each decommissioned method (eBay's notices do not name one).",
+      "When eBay first announced the deprecation of these methods (neither official page gives it).",
+      "Whether any particular integration still calls these methods (no integration data is connected).",
+      "eBay's pages do not label this group. The grouping by topic here follows the method names only."
+    ]
+  },
+  {
+    "id": "EBY-010",
+    "marketplace": "ebay",
+    "apiService": "Post-Order API",
+    "title": "Post-Order API: four inquiry methods decommissioned on March 16, 2026",
+    "type": "Removal",
+    "summary": "eBay decommissioned four Post-Order API inquiry methods on March 16, 2026: Close Inquiry, Confirm Inquiry Refund, Create Inquiry and Provide Inquiry Refund Info. eBay's release notes (version 2.9.0) say the calls were decommissioned and removed from the documentation, along with their associated request and enum types. eBay lists this as one of four 2026 batches of Post-Order API decommissions (January 20, February 2, March 2 and March 16).",
+    "affected": [
+      "Close Inquiry",
+      "Confirm Inquiry Refund",
+      "Create Inquiry",
+      "Provide Inquiry Refund Info"
+    ],
+    "whoAffected": "Applications that called the listed Post-Order API methods.",
+    "announced": null,
+    "deprecatedOn": null,
+    "deadline": "2026-03-16",
+    "deadlineMeaning": "Decommission date: the four listed methods were decommissioned from the Post-Order API.",
+    "deadlineNote": null,
+    "lifecycle": {
+      "state": "decommissioned",
+      "outcomeConfirmed": true,
+      "apiStillWorks": false
+    },
+    "deadlineHistory": [],
+    "milestones": [],
+    "migrationPath": "The decommission notices do not name a replacement for these methods. eBay's Modern APIs Migration Guide covers moving from legacy APIs to newer REST and GraphQL APIs; whether it maps these specific methods was not reviewed.",
+    "impact": "Integrations that created or closed inquiries, or confirmed or provided inquiry refund information, through these methods can no longer do so through the API. Whether sellers have other ways to do these steps is not covered by the sources reviewed.",
+    "action": "Identify any calls to the four listed methods, find their replacements (start with eBay's Modern APIs Migration Guide), and rebuild those inquiry steps.",
+    "workflows": [
+      "Returns & refunds"
+    ],
+    "status": "Open",
+    "detected": "2026-12-01",
+    "assessment": {
+      "impact": {
+        "score": 3,
+        "why": "Inquiry handling includes refund confirmation and closure, so integrations that depend on these methods face a noticeable workflow disruption. Whether non-API workarounds exist is not covered by the sources reviewed."
+      },
+      "exposure": {
+        "score": 2,
+        "why": "Four methods concentrated in inquiry handling. This is an estimate of potential breadth, not measured against any real integration."
+      },
+      "effort": {
+        "score": 3,
+        "why": "Four inquiry methods must move to replacement APIs, and the per-method mapping was not reviewed. This is an estimate."
+      },
+      "confidence": "Medium",
+      "confidenceWhy": "The decommissioning and its date are documented on eBay's status page and in its release notes (version 2.9.0). Replacements and the effect on any particular integration are not verified."
+    },
+    "sources": [
+      {
+        "label": "API Deprecation Status (eBay Developers Program)",
+        "url": "https://developer.ebay.com/develop/get-started/api-deprecation-status",
+        "kind": "schedule",
+        "publisher": "eBay Developers Program",
+        "access": "opened"
+      },
+      {
+        "label": "Post-Order API Release Notes, version 2.9.0 (eBay, published 14 Apr 2026)",
+        "url": "https://developer.ebay.com/develop/api/post-order-api/release-notes",
+        "kind": "release-notes",
+        "publisher": "eBay Developers Program",
+        "access": "opened"
+      },
+      {
+        "label": "Modern APIs Migration Guide (eBay)",
+        "url": "https://developer.ebay.com/develop/guides/sell/modern-apis-migration-guide",
+        "kind": "migration-guide",
+        "publisher": "eBay Developers Program",
+        "access": "excerpt"
+      }
+    ],
+    "verifiedOn": "2026-12-03",
+    "verificationNotes": "eBay's deprecation status page and the Post-Order API release notes were both opened in full. Both list these four methods as decommissioned on 2026-03-16. The release notes (version 2.9.0, published 2026-04-14) say the calls were decommissioned and removed from the documentation.",
+    "unknowns": [
+      "The replacement for each decommissioned method (eBay's notices do not name one).",
+      "When eBay first announced the deprecation of these methods (neither official page gives it).",
+      "Whether any particular integration still calls these methods (no integration data is connected)."
+    ]
+  }
+]

@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Info } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
+import { LAST_VERIFIED, records } from "@/data/dataset";
+import { formatDate } from "@/lib/format";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { navItems } from "@/lib/nav";
 import { marketplaceMeta } from "@/lib/ui";
@@ -65,13 +67,13 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       </div>
 
       <div className="mt-auto p-4">
-        <div className="rounded-xl border border-demo-line bg-demo-soft p-3.5">
-          <p className="flex items-center gap-1.5 text-[13px] font-semibold text-demo-ink">
-            <Info className="size-4" aria-hidden />
-            Demo dataset
+        <div className="rounded-xl border border-line bg-canvas p-3.5">
+          <p className="flex items-center gap-1.5 text-[13px] font-semibold text-ink">
+            <ShieldCheck className="size-4 text-low" aria-hidden />
+            Verified dataset
           </p>
-          <p className="mt-1 text-xs leading-relaxed text-demo-ink/85">
-            Illustrative records for interface design. Verified, sourced records arrive in a later phase.
+          <p className="mt-1 text-xs leading-relaxed text-slate">
+            {records.length} changes from official vendor documentation. Last checked {formatDate(LAST_VERIFIED)}.
           </p>
         </div>
       </div>

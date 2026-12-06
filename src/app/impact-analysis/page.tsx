@@ -1,20 +1,18 @@
 import type { Metadata } from "next";
-import { Waypoints } from "lucide-react";
-import { PlaceholderPage } from "@/components/ui/PlaceholderPage";
+import { ImpactAnalysis } from "@/components/impact/ImpactAnalysis";
 
 export const metadata: Metadata = { title: "Impact Analysis" };
 
 export default function Page() {
   return (
-    <PlaceholderPage
-      title="Impact Analysis"
-      icon={Waypoints}
-      purpose="Translate technical API changes into business impact on your integration workflows."
-      coming={[
-        { heading: "Workflow map", text: "See which workflows, such as orders, inventory or returns, each change touches." },
-        { heading: "Business impact", text: "Plain-language effect on revenue, fulfillment and finance operations." },
-        { heading: "Action plan", text: "Required actions and migration guidance, ordered by risk and deadline." },
-      ]}
-    />
+    <div className="space-y-5">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight text-ink">Impact Analysis</h1>
+        <p className="mt-0.5 max-w-2xl text-[14px] text-slate">
+          What open changes could mean for your integration workflows, based on the scoring dimensions.
+        </p>
+      </div>
+      <ImpactAnalysis />
+    </div>
   );
 }

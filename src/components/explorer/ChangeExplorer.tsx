@@ -2,12 +2,13 @@
 
 import { useMemo, useState } from "react";
 import { ChevronDown, ChevronRight, RotateCcw, Search, SearchX, X } from "lucide-react";
-import { changes, type Change } from "@/data/demo";
-import { CHANGE_TYPES, MARKETPLACES, SEVERITIES } from "@/lib/insights";
+import type { Change } from "@/data/types";
+import { useDataset } from "@/lib/reference-date";
+import { MARKETPLACES, PRIORITY_LEVELS, typesIn } from "@/lib/insights";
+import { TIMELINE_STATES, timelineMeta, timelineState } from "@/lib/timeline";
 import {
   EMPTY_FILTERS,
   SORT_OPTIONS,
-  STATUSES,
   hasActiveFilters,
   matchesFilters,
   matchesQuery,
@@ -16,12 +17,14 @@ import {
   type Filters,
   type SortKey,
 } from "@/lib/explorer";
-import { daysFromAsOf, daysLabel, formatDate } from "@/lib/format";
-import { marketplaceMeta, severityMeta, urgencyClass } from "@/lib/ui";
+import { daysLabel, formatDate } from "@/lib/format";
+import { marketplaceMeta, priorityMeta, urgencyClass } from "@/lib/ui";
 import {
   Card,
   MarketplaceChip,
-  SeverityBadge,
+  DimensionTags,
+  LowConfidenceFlag,
+  PriorityBadge,
   StatusBadge,
   WorkflowTags,
 } from "@/components/ui/primitives";
@@ -30,20 +33,27 @@ import { ChangeDrawer } from "./ChangeDrawer";
 
 const FILTER_LABELS: Record<FilterKey, string> = {
   marketplace: "Marketplace",
-  severity: "Risk level",
+  priority: "Priority",
   type: "Change type",
   status: "Status",
 };
 
 function valueLabel(key: FilterKey, value: string) {
   if (key === "marketplace") return marketplaceMeta[value as keyof typeof marketplaceMeta].name;
-  if (key === "severity") return severityMeta[value as keyof typeof severityMeta].label;
+  if (key === "status") return timelineMeta[value as keyof typeof timelineMeta].label;
+  if (key === "priority") return priorityMeta[value as keyof typeof priorityMeta].label;
   return value;
 }
 
-function DeadlineCell({ iso, closed }: { iso: string | null; closed?: boolean }) {
-  if (!iso) return <span className="whitespace-nowrap text-mute">No deadline</span>;
-  const days = daysFromAsOf(iso);
+/** ", announced 21 Jul 2025" / ", deprecated 28 Jan 2026" / "" when the vendor's date is unknown. */
+function publishedLine(c: Change) {
+  if (c.announced) return `, announced ${formatDate(c.announced)}`;
+  if (c.deprecatedOn) return `, deprecated ${formatDate(c.deprecatedOn)}`;
+  return "";
+}
+
+function DeadlineCell({ iso, days, closed }: { iso: string | null; days: number | null; closed?: boolean }) {
+  if (!iso || days === null) return <span className="whitespace-nowrap font-medium text-medium-ink">Unknown deadline</span>;
   return (
     <span className="flex flex-col items-start gap-1">
       <span className="whitespace-nowrap font-medium text-ink">{formatDate(iso)}</span>
@@ -57,6 +67,7 @@ function DeadlineCell({ iso, closed }: { iso: string | null; closed?: boolean })
 }
 
 export function ChangeExplorer({ initialQuery = "" }: { initialQuery?: string }) {
+  const { changes } = useDataset();
   const [query, setQuery] = useState(initialQuery);
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
   const [sort, setSort] = useState<SortKey>("risk-desc");
@@ -64,7 +75,7 @@ export function ChangeExplorer({ initialQuery = "" }: { initialQuery?: string })
 
   const results = useMemo(
     () => sortChanges(changes.filter((c) => matchesQuery(c, query) && matchesFilters(c, filters)), sort),
-    [query, filters, sort],
+    [changes, query, filters, sort],
   );
 
   /** Facet counts: how many records each option would show given everything else that is applied. */
@@ -160,30 +171,35 @@ export function ChangeExplorer({ initialQuery = "" }: { initialQuery?: string })
             )}
           />
           <FilterMenu
-            label={FILTER_LABELS.severity}
-            selected={filters.severity}
-            onChange={(v) => setFilter("severity", v)}
+            label={FILTER_LABELS.priority}
+            selected={filters.priority}
+            onChange={(v) => setFilter("priority", v)}
             alignRight
             options={optionsFor(
-              "severity",
-              SEVERITIES,
-              (c) => c.severity,
-              (v) => severityMeta[v as keyof typeof severityMeta].label,
-              (v) => severityMeta[v as keyof typeof severityMeta].bar,
+              "priority",
+              PRIORITY_LEVELS,
+              (c) => c.priority.level,
+              (v) => `${priorityMeta[v as keyof typeof priorityMeta].label} (${priorityMeta[v as keyof typeof priorityMeta].range})`,
+              (v) => priorityMeta[v as keyof typeof priorityMeta].bar,
             )}
           />
           <FilterMenu
             label={FILTER_LABELS.type}
             selected={filters.type}
             onChange={(v) => setFilter("type", v)}
-            options={optionsFor("type", CHANGE_TYPES, (c) => c.type, (v) => v)}
+            options={optionsFor("type", typesIn(changes), (c) => c.type, (v) => v)}
           />
           <FilterMenu
             label={FILTER_LABELS.status}
             selected={filters.status}
             onChange={(v) => setFilter("status", v)}
             alignRight
-            options={optionsFor("status", STATUSES, (c) => c.status, (v) => v)}
+            options={optionsFor(
+              "status",
+              TIMELINE_STATES.filter((s) => changes.some((c) => timelineState(c) === s)),
+              (c) => timelineState(c),
+              (v) => timelineMeta[v as keyof typeof timelineMeta].label,
+            )}
           />
 
           <div className="col-span-2 sm:ml-auto sm:flex sm:items-center sm:gap-2">
@@ -237,7 +253,7 @@ export function ChangeExplorer({ initialQuery = "" }: { initialQuery?: string })
           <p className="text-[14px] text-slate" aria-live="polite" role="status">
             <span className="font-semibold text-ink">{results.length}</span>{" "}
             {results.length === 1 ? "matching record" : "matching records"}
-            <span className="text-mute"> of {changes.length} total (demo data)</span>
+            <span className="text-mute"> of {changes.length} verified records</span>
           </p>
           {anyActive ? (
             <button
@@ -272,14 +288,23 @@ export function ChangeExplorer({ initialQuery = "" }: { initialQuery?: string })
         ) : (
           <>
             {/* Wide screens: table */}
-            <div className="hidden xl:block">
-              <table className="w-full border-collapse text-left text-[14px]">
+            <div className="hidden min-[1360px]:block">
+              <table className="w-full table-fixed border-collapse text-left text-[14px]">
+                <colgroup>
+                  <col />
+                  <col className="w-[164px]" />
+                  <col className="w-[116px]" />
+                  <col className="w-[128px]" />
+                  <col className="w-[132px]" />
+                  <col className="w-[136px]" />
+                  <col className="w-9" />
+                </colgroup>
                 <thead>
                   <tr className="border-b border-line bg-canvas text-[13px] text-mute">
                     <th scope="col" className="px-5 py-2.5 font-medium">Change</th>
                     <th scope="col" className="px-3 py-2.5 font-medium">Marketplace</th>
                     <th scope="col" className="px-3 py-2.5 font-medium">Type</th>
-                    <th scope="col" className="px-3 py-2.5 font-medium">Risk</th>
+                    <th scope="col" className="px-3 py-2.5 font-medium">Priority</th>
                     <th scope="col" className="px-3 py-2.5 font-medium">Deadline</th>
                     <th scope="col" className="px-3 py-2.5 font-medium">Status</th>
                     <th scope="col" className="w-10 py-2.5 pr-4"><span className="sr-only">Open</span></th>
@@ -304,17 +329,23 @@ export function ChangeExplorer({ initialQuery = "" }: { initialQuery?: string })
                         >
                           {c.title}
                         </button>
-                        <p className="mt-1 line-clamp-2 max-w-[38rem] text-[13px] leading-snug text-mute">{c.impact}</p>
-                        <p className="mt-1 text-xs text-mute">{c.id}</p>
+                        <p className="mt-1 line-clamp-2 text-[13px] leading-snug text-mute">{c.summary}</p>
+                        <p className="mt-1 text-xs text-mute">{c.id}{publishedLine(c)}</p>
                       </td>
-                      <td className="whitespace-nowrap px-3 py-4">
+                      <td className="px-3 py-4">
                         <MarketplaceChip marketplace={c.marketplace} />
-                        {c.apiArea ? <p className="mt-1 text-xs text-mute">{c.apiArea}</p> : null}
+                        <p className="mt-1 break-words text-xs leading-snug text-mute">{c.apiService}</p>
                       </td>
-                      <td className="whitespace-nowrap px-3 py-4 text-slate">{c.type}</td>
-                      <td className="whitespace-nowrap px-3 py-4"><SeverityBadge severity={c.severity} /></td>
-                      <td className="px-3 py-4"><DeadlineCell iso={c.deadline} closed={c.status === "Closed"} /></td>
-                      <td className="whitespace-nowrap px-3 py-4"><StatusBadge status={c.status} /></td>
+                      <td className="px-3 py-4 text-slate">{c.type}</td>
+                      <td className="whitespace-nowrap px-3 py-4">
+                        <span className="flex flex-col items-start gap-1.5">
+                          <PriorityBadge priority={c.priority} />
+                          <DimensionTags priority={c.priority} />
+                          <LowConfidenceFlag change={c} />
+                        </span>
+                      </td>
+                      <td className="px-3 py-4"><DeadlineCell iso={c.deadline} days={c.daysToDeadline} closed={c.status === "Closed"} /></td>
+                      <td className="whitespace-nowrap px-3 py-4"><StatusBadge change={c} /></td>
                       <td className="py-4 pr-4 text-mute"><ChevronRight className="size-4" aria-hidden /></td>
                     </tr>
                   ))}
@@ -323,7 +354,7 @@ export function ChangeExplorer({ initialQuery = "" }: { initialQuery?: string })
             </div>
 
             {/* Smaller screens: cards */}
-            <ul className="grid divide-y divide-line md:grid-cols-2 md:divide-y-0 xl:hidden">
+            <ul className="grid grid-cols-1 divide-y divide-line md:grid-cols-2 md:divide-y-0 min-[1360px]:hidden">
               {results.map((c) => (
                 <li key={c.id} className="md:border-b md:border-line md:odd:border-r">
                   <button
@@ -333,20 +364,24 @@ export function ChangeExplorer({ initialQuery = "" }: { initialQuery?: string })
                     className="block h-full w-full space-y-2.5 px-5 py-4 text-left transition-colors hover:bg-canvas"
                   >
                     <span className="flex flex-wrap items-center justify-between gap-2">
-                      <SeverityBadge severity={c.severity} />
-                      <StatusBadge status={c.status} />
+                      <PriorityBadge priority={c.priority} />
+                      <StatusBadge change={c} />
                     </span>
                     <span className="block font-semibold leading-snug text-ink">{c.title}</span>
-                    <span className="block text-[13px] leading-snug text-mute">{c.impact}</span>
+                    <span className="line-clamp-3 block text-[13px] leading-snug text-mute">{c.summary}</span>
                     <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px]">
                       <MarketplaceChip marketplace={c.marketplace} />
-                      {c.apiArea ? <span className="text-slate">{c.apiArea}</span> : null}
+                      <span className="text-slate">{c.apiService}</span>
                       <span className="text-slate">{c.type}</span>
+                    </span>
+                    <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <DimensionTags priority={c.priority} />
+                      <LowConfidenceFlag change={c} />
                     </span>
                     <WorkflowTags items={c.workflows} max={3} />
                     <span className="flex items-center justify-between gap-3 text-[13px]">
-                      <DeadlineCell iso={c.deadline} closed={c.status === "Closed"} />
-                      <span className="text-xs text-mute">{c.id}</span>
+                      <DeadlineCell iso={c.deadline} days={c.daysToDeadline} closed={c.status === "Closed"} />
+                      <span className="text-xs text-mute">{c.id}{publishedLine(c)}</span>
                     </span>
                   </button>
                 </li>
