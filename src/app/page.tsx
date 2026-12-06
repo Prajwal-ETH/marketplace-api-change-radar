@@ -1,9 +1,9 @@
-import { changes } from "@/data/demo";
-import { openChanges } from "@/lib/insights";
+import { AsOfLabel } from "@/components/dashboard/AsOfLabel";
 import { KpiCards } from "@/components/dashboard/KpiCards";
 import { RiskRadar } from "@/components/dashboard/RiskRadar";
 import { UpcomingDeadlines } from "@/components/dashboard/UpcomingDeadlines";
-import { RiskOverview } from "@/components/dashboard/RiskOverview";
+import { PriorityOverview } from "@/components/dashboard/PriorityOverview";
+import { TopPriorities } from "@/components/dashboard/TopPriorities";
 import { MarketplaceBreakdown } from "@/components/dashboard/MarketplaceBreakdown";
 import { RecentChangesTable } from "@/components/dashboard/RecentChangesTable";
 
@@ -17,22 +17,24 @@ export default function OverviewPage() {
             Which API changes put your integrations at risk, and what to do first.
           </p>
         </div>
-        <p className="text-[13px] text-mute">Demo snapshot as of 29 Nov 2026</p>
+        <AsOfLabel />
       </div>
 
       <KpiCards />
 
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
-        <RiskRadar changes={openChanges} />
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <RiskRadar />
         <UpcomingDeadlines />
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        <RiskOverview />
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-2">
+        <PriorityOverview />
         <MarketplaceBreakdown />
       </div>
 
-      <RecentChangesTable changes={changes} />
+      <TopPriorities />
+
+      <RecentChangesTable />
     </div>
   );
 }

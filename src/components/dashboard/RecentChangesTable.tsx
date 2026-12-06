@@ -1,14 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import type { Change, Marketplace } from "@/data/demo";
-import { daysFromAsOf, daysLabel, formatDate } from "@/lib/format";
+import type { Marketplace } from "@/data/types";
+import { useDataset } from "@/lib/reference-date";
+import { daysLabel, formatDate } from "@/lib/format";
 import { marketplaceMeta, urgencyClass } from "@/lib/ui";
 import {
   Card,
   CardHeader,
   MarketplaceChip,
-  SeverityBadge,
+  DimensionTags,
+  LowConfidenceFlag,
+  PriorityBadge,
   StatusBadge,
   WorkflowTags,
 } from "@/components/ui/primitives";
@@ -17,9 +20,8 @@ type Filter = "all" | Marketplace;
 const FILTERS: Filter[] = ["all", "shopify", "amazon", "ebay"];
 const VISIBLE = 8;
 
-function Deadline({ iso }: { iso: string | null }) {
-  if (!iso) return <span className="text-mute">No deadline</span>;
-  const days = daysFromAsOf(iso);
+function Deadline({ iso, days }: { iso: string | null; days: number | null }) {
+  if (!iso || days === null) return <span className="whitespace-nowrap font-medium text-medium-ink">Unknown deadline</span>;
   return (
     <span className="flex flex-col items-start gap-1">
       <span className="whitespace-nowrap font-medium text-ink">{formatDate(iso)}</span>
@@ -28,10 +30,11 @@ function Deadline({ iso }: { iso: string | null }) {
   );
 }
 
-export function RecentChangesTable({ changes }: { changes: Change[] }) {
+export function RecentChangesTable() {
+  const { changes } = useDataset();
   const [filter, setFilter] = useState<Filter>("all");
 
-  const sorted = [...changes].sort((a, b) => b.detected.localeCompare(a.detected));
+  const sorted = [...changes].sort((a, b) => (b.publishedOn ?? "").localeCompare(a.publishedOn ?? "") || a.title.localeCompare(b.title));
   const filtered = filter === "all" ? sorted : sorted.filter((c) => c.marketplace === filter);
   const rows = filtered.slice(0, VISIBLE);
   const countFor = (f: Filter) => (f === "all" ? sorted.length : sorted.filter((c) => c.marketplace === f).length);
@@ -39,8 +42,8 @@ export function RecentChangesTable({ changes }: { changes: Change[] }) {
   return (
     <Card label="Recent API changes">
       <CardHeader
-        title="Recent API changes"
-        description="Newest first. All records are demo data."
+        title="Latest published changes"
+        description="Newest vendor publication first. Changes with no known publication date come last."
         action={
           <div role="group" aria-label="Filter by marketplace" className="hidden rounded-xl bg-wash p-1 sm:flex">
             {FILTERS.map((f) => (
@@ -53,7 +56,7 @@ export function RecentChangesTable({ changes }: { changes: Change[] }) {
                   filter === f ? "bg-surface text-ink shadow-sm" : "text-slate hover:text-ink"
                 }`}
               >
-                {f === "all" ? "All" : marketplaceMeta[f].short}
+                {f === "all" ? "All" : marketplaceMeta[f].short}{" "}
                 <span className="ml-1.5 text-mute">{countFor(f)}</span>
               </button>
             ))}
@@ -88,7 +91,7 @@ export function RecentChangesTable({ changes }: { changes: Change[] }) {
               <th scope="col" className="px-5 py-2.5 font-medium">Change</th>
               <th scope="col" className="px-3 py-2.5 font-medium">Marketplace</th>
               <th scope="col" className="px-3 py-2.5 font-medium">Type</th>
-              <th scope="col" className="px-3 py-2.5 font-medium">Severity</th>
+              <th scope="col" className="px-3 py-2.5 font-medium">Priority</th>
               <th scope="col" className="px-3 py-2.5 font-medium">Affected workflows</th>
               <th scope="col" className="px-3 py-2.5 font-medium">Deadline</th>
               <th scope="col" className="px-5 py-2.5 font-medium">Status</th>
@@ -99,17 +102,17 @@ export function RecentChangesTable({ changes }: { changes: Change[] }) {
               <tr key={c.id} className="align-top transition-colors hover:bg-canvas/70">
                 <td className="max-w-[340px] px-5 py-3.5">
                   <p className="font-semibold leading-snug text-ink">{c.title}</p>
-                  <p className="mt-1 line-clamp-2 text-[13px] leading-snug text-mute">{c.impact}</p>
+                  <p className="mt-1 line-clamp-2 text-[13px] leading-snug text-mute">{c.summary}</p>
                   <p className="mt-1 text-xs text-mute">
-                    {c.id}, detected {formatDate(c.detected)}
+                    {c.id}{c.announced ? `, announced ${formatDate(c.announced)}` : c.deprecatedOn ? `, deprecated ${formatDate(c.deprecatedOn)}` : ""}
                   </p>
                 </td>
                 <td className="whitespace-nowrap px-3 py-3.5"><MarketplaceChip marketplace={c.marketplace} /></td>
                 <td className="px-3 py-3.5 text-slate">{c.type}</td>
-                <td className="px-3 py-3.5"><SeverityBadge severity={c.severity} /></td>
+                <td className="px-3 py-3.5"><span className="flex flex-col items-start gap-1"><PriorityBadge priority={c.priority} /><DimensionTags priority={c.priority} /><LowConfidenceFlag change={c} /></span></td>
                 <td className="px-3 py-3.5"><WorkflowTags items={c.workflows} /></td>
-                <td className="px-3 py-3.5"><Deadline iso={c.deadline} /></td>
-                <td className="whitespace-nowrap px-5 py-3.5"><StatusBadge status={c.status} /></td>
+                <td className="px-3 py-3.5"><Deadline iso={c.deadline} days={c.daysToDeadline} /></td>
+                <td className="whitespace-nowrap px-5 py-3.5"><StatusBadge change={c} /></td>
               </tr>
             ))}
           </tbody>
@@ -121,18 +124,18 @@ export function RecentChangesTable({ changes }: { changes: Change[] }) {
         {rows.map((c) => (
           <li key={c.id} className="space-y-2.5 px-5 py-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <SeverityBadge severity={c.severity} />
-              <StatusBadge status={c.status} />
+              <PriorityBadge priority={c.priority} />
+              <StatusBadge change={c} />
             </div>
             <p className="font-semibold leading-snug text-ink">{c.title}</p>
-            <p className="text-[13px] leading-snug text-mute">{c.impact}</p>
+            <p className="text-[13px] leading-snug text-mute">{c.summary}</p>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px]">
               <MarketplaceChip marketplace={c.marketplace} />
               <span className="text-slate">{c.type}</span>
             </div>
             <WorkflowTags items={c.workflows} max={3} />
             <div className="flex items-center justify-between gap-3 text-[13px]">
-              <Deadline iso={c.deadline} />
+              <Deadline iso={c.deadline} days={c.daysToDeadline} />
               <span className="text-xs text-mute">{c.id}</span>
             </div>
           </li>
@@ -140,7 +143,7 @@ export function RecentChangesTable({ changes }: { changes: Change[] }) {
       </ul>
 
       <p className="border-t border-line px-5 py-3 text-[13px] text-mute">
-        Showing {rows.length} of {filtered.length} demo records
+        Showing {rows.length} of {filtered.length} verified records
       </p>
     </Card>
   );

@@ -1,5 +1,8 @@
-import { overview, SEVERITIES } from "@/lib/insights";
-import { marketplaceMeta, severityMeta } from "@/lib/ui";
+"use client";
+
+import { overview, PRIORITY_LEVELS } from "@/lib/insights";
+import { useDataset } from "@/lib/reference-date";
+import { marketplaceMeta, priorityMeta } from "@/lib/ui";
 import { Card } from "@/components/ui/primitives";
 
 function Kpi({
@@ -16,7 +19,7 @@ function Kpi({
   return (
     <Card className="p-4 sm:p-5">
       <p className="text-[13px] font-medium leading-snug text-slate">{label}</p>
-      <p className="mt-2 text-[28px] font-semibold leading-none sm:text-[34px] tracking-tight text-ink">{value}</p>
+      <p className="mt-2 text-[28px] font-semibold leading-none tracking-tight text-ink sm:text-[34px]">{value}</p>
       <div className="mt-4 min-h-5">{visual}</div>
       <p className="mt-2 text-xs text-mute sm:text-[13px]">{note}</p>
     </Card>
@@ -24,14 +27,15 @@ function Kpi({
 }
 
 export function KpiCards() {
-  const o = overview();
+  const { changes } = useDataset();
+  const o = overview(changes);
 
   return (
     <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
       <Kpi
         label="Open changes"
         value={o.open}
-        note={`${o.newThisWeek} detected in the last 7 days`}
+        note={`${o.publishedLast90} published by vendors in the last 90 days`}
         visual={
           <div className="flex h-2 gap-0.5 overflow-hidden rounded-full bg-wash" aria-hidden>
             {o.byMarketplace.map((m) => (
@@ -45,16 +49,16 @@ export function KpiCards() {
         }
       />
       <Kpi
-        label="Critical and high risk"
-        value={o.highRisk}
-        note={`${o.sev.critical} critical, ${o.sev.high} high`}
+        label="Critical and high priority"
+        value={o.highPriority}
+        note={`${o.levels.critical} critical, ${o.levels.high} high`}
         visual={
           <div className="flex h-2 gap-0.5 overflow-hidden rounded-full bg-wash" aria-hidden>
-            {SEVERITIES.map((s) => (
+            {PRIORITY_LEVELS.map((s) => (
               <div
                 key={s}
-                className={severityMeta[s].bar}
-                style={{ width: `${(o.sev[s] / o.open) * 100}%` }}
+                className={priorityMeta[s].bar}
+                style={{ width: `${(o.levels[s] / o.open) * 100}%` }}
               />
             ))}
           </div>
@@ -64,14 +68,22 @@ export function KpiCards() {
         label="Due within 30 days"
         value={o.dueSoon}
         note={
-          o.earliestDays !== null
-            ? `Earliest deadline is in ${o.earliestDays} days`
-            : "No dated deadlines"
+          o.overdue > 0
+            ? `${o.overdue} more already overdue`
+            : o.earliestDays !== null
+              ? `Earliest deadline is in ${o.earliestDays} days`
+              : "No dated deadlines"
         }
         visual={
-          <span className="inline-flex items-center rounded-full bg-critical-soft px-2 py-0.5 text-xs font-semibold text-critical-ink">
-            Act first
-          </span>
+          o.dueSoon > 0 ? (
+            <span className="inline-flex items-center rounded-full bg-critical-soft px-2 py-0.5 text-xs font-semibold text-critical-ink">
+              Act first
+            </span>
+          ) : (
+            <span className="inline-flex items-center rounded-full bg-wash px-2 py-0.5 text-xs font-semibold text-slate">
+              Nothing due soon
+            </span>
+          )
         }
       />
       <Kpi
@@ -92,4 +104,3 @@ export function KpiCards() {
     </div>
   );
 }
-

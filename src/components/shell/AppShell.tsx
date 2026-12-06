@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { Info, X } from "lucide-react";
+import { DatasetProvider } from "@/lib/reference-date";
 import { Header } from "./Header";
 import { SidebarContent } from "./Sidebar";
 
@@ -16,6 +17,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [open]);
 
   return (
+    <DatasetProvider>
     <div className="min-h-dvh">
       <a
         href="#main"
@@ -56,17 +58,19 @@ export function AppShell({ children }: { children: ReactNode }) {
         <main id="main" className="mx-auto max-w-[1440px] px-4 pb-16 pt-5 sm:px-6 lg:px-8">
           <div
             role="note"
-            className="mb-6 flex items-start gap-2.5 rounded-xl border border-demo-line bg-demo-soft px-4 py-2.5 text-[13px] text-demo-ink"
+            className="mb-6 flex items-start gap-2.5 rounded-xl border border-sonar/30 bg-sonar-soft px-4 py-2.5 text-[13px] text-sonar-ink"
           >
             <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
             <p>
-              <span className="font-semibold">Demo data.</span> Every record shown is illustrative mock data
-              for interface development. None of it is a real or verified API announcement.
+              <span className="font-semibold">Source-verified changes.</span> Each record links to the vendor&rsquo;s
+              official documentation. Priority scores are Change Radar&rsquo;s own assessment of potential impact. No
+              customer business data is connected.
             </p>
           </div>
           {children}
         </main>
       </div>
     </div>
+    </DatasetProvider>
   );
 }
